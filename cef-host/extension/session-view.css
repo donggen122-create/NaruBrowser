@@ -1,0 +1,258 @@
+/* v1 agent conversation: turns, process fold, tool lines, running line, notices, todo dock (docs/CEF_UI_OVERHAUL.md 6.4).
+   Tokens only: colours, sizes and radii come from ui.css (light and dark). */
+.session-view { display: grid; gap: var(--space-3); min-width: 0; }
+.session-view[hidden], .session-view [hidden] { display: none; }
+.session-turns { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5); min-width: 0; }
+.session-turn { display: grid; gap: var(--space-2); min-width: 0; }
+.session-divider { margin: 0; }
+.session-restarted { margin: 0; text-align: start; }
+
+/* user and steering bubbles */
+.session-user { display: flex; justify-content: flex-end; min-width: 0; }
+.session-bubble { position: relative; max-width: min(100%, 640px); padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg); background: var(--sunken); color: var(--ink); display: grid; gap: var(--space-2); min-width: 0; }
+.session-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.session-user.is-steering[data-steering-state="pending"] .session-bubble { opacity: 0.7; }
+.session-copy, .session-edit { opacity: 0; }
+.session-bubble:hover .session-copy, .session-answer:hover .session-copy, .session-copy:focus-visible, .session-copy:hover,
+.session-user:hover .session-edit, .session-edit:focus-visible, .session-edit:hover { opacity: 1; }
+.session-branch { opacity: 0; }
+.session-answer:hover .session-branch, .session-branch:focus-visible, .session-branch:hover, .session-branch.is-busy { opacity: 1; }
+/* the private "도움 됨 / 개선 필요" choice under an answer: shown on hover or focus, and always for the one that is chosen */
+.session-feedback { display: inline-flex; align-items: center; gap: var(--space-1); }
+.session-feedback-choice { opacity: 0; font-size: var(--text-sm); }
+.session-answer:hover .session-feedback-choice, .session-feedback-choice:focus-visible, .session-feedback-choice:hover, .session-feedback-choice[aria-pressed="true"] { opacity: 1; }
+.session-feedback-choice[aria-pressed="true"] { background: var(--sunken); color: var(--ink); font-weight: 600; }
+.session-branch-error { margin: 0; font-size: var(--text-sm); color: var(--danger); overflow-wrap: anywhere; word-break: keep-all; }
+/* the line a branch starts with: a thin rule on both sides of "<title>에서 분기" */
+.session-branch-line { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; }
+.session-branch-line::before, .session-branch-line::after { content: ""; flex: 1 1 var(--space-5); height: 1px; background: var(--line); }
+.session-branch-link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-decoration: underline; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-branch-title { max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-user-images, .session-line-images { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.session-line-images { margin-inline-start: calc(var(--size-icon) + var(--space-2)); }
+/* a preview under a tool line: a small rounded card */
+.session-thumb { width: min(230px, 100%); height: auto; max-height: 230px; object-fit: cover; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); }
+/* chips of a sent message use the kit chip; the row sits above the bubble, on its side */
+.session-chips .ui-chip { padding-inline: var(--space-3); }
+.session-chips .ui-chip--image { padding-inline-start: var(--space-1); }
+.session-chips .ui-chip-name { max-width: 24ch; }
+.session-chips .ui-chip-sub { max-width: 18ch; overflow: hidden; text-overflow: ellipsis; }
+
+/* process fold: grey text, no border or box */
+.session-fold { display: grid; gap: var(--space-1); min-width: 0; }
+.session-fold-head { justify-self: start; border-radius: var(--radius-sm); text-align: start; }
+.session-arrow { display: inline-flex; flex: none; transition: transform var(--dur-fast) var(--ease-spring); }
+.session-fold.is-open > .session-fold-head .session-arrow, .session-line.is-open > .session-line-row .session-arrow { transform: rotate(90deg); }
+.session-fold-body { display: grid; gap: var(--space-1); min-width: 0; }
+.session-note { margin: 0; color: var(--muted); font-size: var(--text-sm); word-break: keep-all; overflow-wrap: break-word; }
+.session-lines, .session-group-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; min-width: 0; }
+.session-group-list { padding-inline-start: calc(var(--size-icon) + var(--space-2)); }
+/* The block of subagents: one entry for each, its name with model and time, and what it is doing under it. */
+.session-agents { gap: var(--space-1); }
+.session-agent-line { min-width: 0; }
+.session-agent { display: grid; gap: 2px; width: 100%; min-width: 0; padding: var(--space-1) var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font: inherit; font-size: var(--text-sm); text-align: start; transition: background var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press); }
+button.session-agent { cursor: pointer; }
+button.session-agent:hover { background: var(--hover); }
+button.session-agent:active { transform: scale(0.99); }
+.session-agent:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.session-agent-top { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.session-agent-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.session-agent-meta { flex: none; color: var(--faint); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.session-agent-activity { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.session-line.is-agents[data-phase="past"] .session-agent-line[data-status="failed"] .session-agent-activity { color: var(--danger); }
+
+/* tool line: a line icon and a grey title in one line */
+.session-line { min-width: 0; display: grid; gap: var(--space-1); }
+.session-line-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; width: 100%; min-height: var(--size-control-sm); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font: inherit; font-size: var(--text-sm); text-align: start; transition: color var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press); }
+button.session-line-row { cursor: pointer; }
+button.session-line-row:hover { color: var(--ink); }
+button.session-line-row:active { transform: scale(0.99); }
+.session-line-row:focus-visible, .session-fold-head:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.session-icon { display: inline-flex; flex: none; color: var(--faint); }
+.session-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.session-line-row .session-arrow { margin-inline-start: auto; opacity: 0; color: var(--faint); }
+.session-line:hover > .session-line-row .session-arrow, .session-line.is-open > .session-line-row .session-arrow, button.session-line-row:focus-visible .session-arrow { opacity: 1; }
+.session-stats { display: inline-flex; gap: var(--space-1); flex: none; font-size: var(--text-xs); }
+.diff-count.is-add { color: var(--ok); }
+.diff-count.is-del { color: var(--danger); }
+.session-badge { flex: none; }
+
+/* shimmering present tense */
+.is-shimmer {
+  background: linear-gradient(90deg, var(--muted) 0%, var(--muted) 35%, var(--ink) 50%, var(--muted) 65%, var(--muted) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  animation: session-shimmer 1.8s linear infinite;
+}
+@keyframes session-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .is-shimmer { animation: none; background: none; -webkit-text-fill-color: currentColor; color: var(--muted); }
+  .todo-item.is-in_progress .todo-icon, .session-retry-box .ui-icon { animation: none; }
+  .session-arrow, button.session-agent, button.session-line-row, .session-cite-badge, .session-fix { transition: none; }
+  button.session-agent:active, button.session-line-row:active, .session-cite-badge:active, .session-fix:active { transform: none; }
+  .todo-popover, .session-cite-card { animation: none; }
+}
+
+/* a failed result whose fix is in the settings: a link-like button under the line */
+.session-fix { margin-inline-start: calc(var(--size-icon) + var(--space-2)); padding: 0; border: 0; background: none; color: var(--link); font: inherit; font-size: var(--text-sm); text-align: start; text-decoration: underline; cursor: pointer; width: fit-content; transition: color var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press); }
+.session-fix:hover { color: var(--ink); }
+.session-fix:active { transform: scale(0.97); }
+.session-fix:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+/* panels under a tool line: diff card, output, errors */
+.session-panel { display: grid; gap: var(--space-2); margin-inline-start: calc(var(--size-icon) + var(--space-2)); padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1); min-width: 0; }
+.session-panel.is-error { border-color: var(--danger); }
+.session-output-head { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); min-width: 0; }
+.session-output-head .session-output-state { margin-inline-start: auto; }
+.session-output, .session-code { margin: 0; max-height: 280px; overflow: auto; font: var(--text-xs)/var(--lh) var(--font-mono); border-radius: var(--radius-sm); background: var(--canvas); padding: var(--space-2); }
+.session-code { max-height: 200px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+.session-output { white-space: pre-wrap; overflow-wrap: anywhere; }
+.session-output-state { font-size: var(--text-xs); color: var(--muted); }
+.session-output-state.is-error { color: var(--danger); }
+
+/* diff card (kit card): head with the file, +N -M and a copy button; body with line numbers */
+.session-panel.is-diff { gap: 0; padding: 0; }
+.session-diff-head { border-bottom: 1px solid var(--line); }
+.session-diff-head .session-copy { opacity: 1; color: var(--muted); }
+.session-diff-name { font-weight: var(--weight-strong); }
+.session-diff { display: grid; grid-template-columns: minmax(max-content, 1fr); margin: 0; max-height: 280px; overflow: auto; padding: var(--space-1) 0; background: var(--surface); }
+.session-diff .ui-diff-line { display: grid; grid-template-columns: 3.5em 1fr; }
+.session-diff .ui-diff-code { overflow: visible; }
+.diff-line.is-hunk .ui-diff-code { color: var(--muted); }
+.session-panel.is-diff > .session-note { padding: var(--space-2) var(--space-3); }
+
+/* answer: Markdown (markdown.css), then the copy button and the time */
+.session-answer { display: grid; gap: var(--space-1); min-width: 0; }
+.session-answer-meta { min-height: var(--size-control-sm); }
+.session-answer-time { color: var(--faint); font-size: var(--text-xs); }
+
+/* running line and notices (kit notice) */
+.session-tail { display: grid; gap: var(--space-2); min-width: 0; }
+.session-running { display: grid; gap: var(--space-1); }
+.session-error { align-items: flex-start; }
+.session-error > .ui-icon { margin-top: calc((var(--text-sm) * var(--lh) - var(--size-icon)) / 2); }
+.session-error .ui-notice-text { display: grid; gap: var(--space-1); }
+.session-error .session-retry-button { align-self: center; }
+.session-error-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: keep-all; color: var(--ink); font-size: var(--text-sm); }
+.session-retry-box .ui-notice-text, .session-interrupted-box .ui-notice-text { margin: 0; }
+.session-retry-box .ui-icon { animation: session-spin 1.2s linear infinite; }
+
+/* dock above the composer: the todo pill. The dock itself and the queued follow-ups are in composer.css. */
+.session-pills { position: relative; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.session-pills[hidden], .subagent-pills-wrap[hidden], .subagent-popover section[hidden] { display: none; }
+.todo-popover.subagent-popover { box-sizing: border-box; width: min(320px, 100%); }
+.subagent-popover .subagent-popover-row { display: flex; width: 100%; align-items: baseline; gap: var(--space-2); }
+.subagent-popover .subagent-popover-row > :last-child { flex: none; color: var(--muted); font-size: var(--text-xs); }
+.session-subagent-done > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.session-subagent-done > button { flex: none; }
+.todo-wrap { position: relative; }
+.todo-pill { gap: var(--space-2); border-radius: var(--radius-full); border-color: var(--line); background: var(--surface); font-size: var(--text-xs); }
+.todo-ring { width: 14px; height: 14px; border-radius: var(--radius-full); background: conic-gradient(var(--ok) var(--pct, 0%), var(--line-strong) 0); -webkit-mask: radial-gradient(circle, transparent 4px, var(--ink) 5px); mask: radial-gradient(circle, transparent 4px, var(--ink) 5px); }
+.todo-popover {
+  position: absolute; bottom: calc(100% + var(--space-2)); inset-inline-start: 0; z-index: 5; width: min(320px, 80vw); max-height: 260px; overflow-y: auto; display: grid; gap: var(--space-2); padding: var(--space-3);
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--glass-surface-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass); font-size: var(--text-sm);
+  transform-origin: bottom left; animation: session-pop-in var(--dur-fast) var(--ease-spring);
+}
+@keyframes session-pop-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+.todo-popover[hidden] { display: none; }
+.todo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); font-size: var(--text-sm); }
+.todo-item { display: flex; gap: var(--space-2); align-items: flex-start; }
+.todo-icon { display: inline-flex; flex: none; align-items: center; height: calc(var(--text-sm) * var(--lh)); color: var(--muted); }
+.todo-item.is-completed .todo-icon { color: var(--ok); }
+.todo-item.is-completed .todo-text { color: var(--muted); }
+.todo-item.is-cancelled .todo-text { color: var(--muted); text-decoration: line-through; }
+.todo-item.is-in_progress .todo-icon { color: var(--ok); }
+.todo-item.is-in_progress .todo-icon .ui-icon { animation: session-spin 1.2s linear infinite; }
+@keyframes session-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .todo-item.is-in_progress .todo-icon .ui-icon { animation: none; } }
+
+/* ask_user_question answers and request_action_confirmation message in the tool line panel */
+.session-panel.is-questions, .session-panel.is-confirm { background: transparent; }
+.session-q-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.session-q { display: grid; gap: 2px; min-width: 0; }
+.session-q-text, .session-q-answer { margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; white-space: pre-wrap; }
+.session-q-text { color: var(--muted); }
+
+/* The actions of a user bubble (edit, copy) sit under the bubble and take no room inside it. */
+.session-user-actions { position: absolute; inset-inline-end: 0; top: 100%; margin-top: 2px; display: flex; gap: var(--space-1); white-space: nowrap; }
+.session-user-actions.is-inline { position: static; margin-top: 0; align-self: flex-end; }
+
+/* The editor of a user message takes the place of its bubble; the chips stay above it. */
+.session-user.is-editing { flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.session-edit-box { display: grid; gap: var(--space-2); width: min(100%, 640px); min-width: 0; }
+.session-edit-text { height: auto; min-height: 4.5em; padding: var(--space-2) var(--space-3); resize: vertical; line-height: var(--lh); }
+.session-edit-error, .session-edit-question { margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+.session-edit-error { color: var(--danger); }
+.session-edit-busy { margin: 0; }
+.session-edit-confirm { display: grid; gap: var(--space-2); }
+.session-user { margin-bottom: var(--space-5); }
+
+/* Citations: the badge after a cited sentence and its card (docs/CEF_R5B_OUTPUTS.md 3). */
+.session-cite { position: relative; display: inline-block; margin-inline-start: var(--space-1); vertical-align: baseline; }
+.session-cite-badge { padding: 0 var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-full); background: var(--sunken); color: var(--muted); font: inherit; font-size: var(--text-xs); line-height: var(--lh); cursor: pointer; transition: background var(--dur-fast) var(--ease-spring), color var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press); }
+.session-cite-badge:hover, .session-cite-badge[aria-expanded="true"] { background: var(--hover); color: var(--ink); }
+.session-cite-badge:active { transform: scale(0.95); }
+.session-cite-badge:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.session-cite-card {
+  position: absolute; inset-inline-start: 0; top: 100%; z-index: 5; display: grid; gap: var(--space-2); width: min(320px, 80vw); margin-top: var(--space-1); padding: var(--space-3);
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--glass-surface-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass); font-size: var(--text-sm);
+  transform-origin: top left; animation: session-pop-in var(--dur-fast) var(--ease-spring);
+}
+.session-cite-card[hidden] { display: none; }
+.session-cite-link { display: grid; gap: var(--space-1); min-width: 0; color: var(--ink); text-decoration: none; }
+.session-cite-link:hover .session-cite-title { text-decoration: underline; }
+.session-cite-title { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-weight: var(--weight-strong); }
+.session-cite-url { overflow: hidden; color: var(--muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
+.session-cite-nav { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: var(--text-xs); }
+.session-cite-nav .is-flip svg { transform: scaleX(-1); }
+
+/* The card of files a finished turn made or changed (docs/CEF_R5B_OUTPUTS.md 2). */
+.session-files { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-3); box-shadow: var(--shadow-1); }
+.session-files-title { margin: 0; color: var(--muted); font-size: var(--text-xs); }
+.session-file-list { display: grid; }
+.session-file-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.session-file-open { display: flex; flex: 1; align-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-1) 0; color: var(--ink); font-size: var(--text-sm); text-decoration: none; }
+.session-file-open:hover .session-file-name { text-decoration: underline; }
+.session-file-preview { display: grid; flex: none; place-items: center; width: var(--size-control-sm); height: var(--size-control-sm); overflow: hidden; border-radius: var(--radius-sm); background: var(--sunken); color: var(--muted); }
+.session-files.is-single .session-file-preview { width: var(--space-7); height: var(--space-7); border-radius: var(--radius-md); }
+.session-file-thumb { width: 100%; height: 100%; object-fit: cover; }
+.session-file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-file-mark { flex: none; color: var(--muted); font-size: var(--text-xs); }
+.session-file-mark.is-new { color: var(--ok); }
+.session-file-status { margin: 0; overflow-wrap: anywhere; }
+.artifact-edit { display: grid; flex: 1 0 100%; gap: var(--space-2); min-width: 0; }
+.artifact-edit-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.artifact-edit-input { flex: 1 1 7rem; min-width: 0; }
+.artifact-edit-controls .ui-row-label { flex: 1 1 4rem; min-width: 0; }
+.artifact-edit-controls .ui-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.artifact-edit-note { margin: 0; color: var(--muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.artifact-edit-note.is-error { color: var(--danger); }
+.session-file-row .artifact-edit { padding: var(--space-2); border-radius: var(--radius-md); background: var(--sunken); }
+.session-file-preview-box { display: grid; flex: 1 0 100%; gap: var(--space-1); min-width: 0; padding: var(--space-2); border-radius: var(--radius-md); background: var(--sunken); }
+.session-file-preview-box .ui-button { justify-self: end; }
+.session-file-preview-text { margin: 0; max-height: 16rem; overflow: auto; color: var(--ink); font: inherit; font-size: var(--text-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+.session-file-preview-box .session-note { margin: 0; }
+
+/* Side preview of one generated image: below the conversation on a narrow window, a pane on the right on a wide one. */
+.session-image-preview { display: grid; gap: var(--space-2); min-width: 0; max-width: 100%; padding: var(--space-2) var(--space-3); box-sizing: border-box; }
+.session-image-preview-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.session-image-preview-title { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); }
+.session-image-preview-head .ui-button { flex: none; }
+.session-image-preview .session-note { margin: 0; }
+.session-image-preview-img { display: block; max-width: 100%; max-height: 70vh; width: auto; height: auto; margin: 0 auto; object-fit: contain; border-radius: var(--radius-sm); background: var(--sunken); }
+@media (min-width: 900px) {
+  .session-view.has-image-preview { padding-inline-end: min(26rem, 38vw); }
+  .session-image-preview { position: fixed; top: var(--space-4); right: var(--space-3); bottom: var(--space-4); z-index: 5; width: min(24rem, 36vw); grid-template-rows: auto auto 1fr; overflow: auto; }
+  .session-image-preview-img { max-height: 100%; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .todo-popover, .session-cite-card { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-2); }
+}
+
+@media (prefers-contrast: more) {
+  .session-panel, .session-files, .todo-popover, .session-cite-card, .session-cite-badge, .todo-pill { border-width: var(--focus-ring-width); }
+}

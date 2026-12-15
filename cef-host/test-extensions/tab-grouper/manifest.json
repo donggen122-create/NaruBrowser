@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Naru PoC Tab Grouper",
+  "version": "0.0.1",
+  "description": "Test extension: action popup, activeTab, tabs, tabGroups, storage, service worker.",
+  "action": { "default_title": "Tab Grouper", "default_popup": "popup.html" },
+  "background": { "service_worker": "sw.js" },
+  "permissions": ["activeTab", "tabs", "tabGroups", "storage", "scripting"]
+}

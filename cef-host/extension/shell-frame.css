@@ -1,0 +1,307 @@
+/* The frame of the conversation page (docs/CEF_UI_OVERHAUL.md 6.2, 6.3): the sidebar, the header, the chat
+   column and the empty screen (shell-frame.js). Rows, buttons, badges and menus are the parts of ui.css.
+   Tokens only (tests/cef-shell/ui-style.test.cjs). */
+
+/* Single-canvas layout inside CEF frame: clean subtle rail + borderless chat column (no double floating card). */
+.shell {
+  display: grid;
+  grid-template-columns: var(--size-rail) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  background: var(--canvas);
+  font-family: var(--font);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+.shell[data-sidebar="collapsed"] { grid-template-columns: minmax(0, 1fr); }
+/* A menu button and the panel that opens from it. */
+.shell-menu-holder { display: inline-flex; flex: none; }
+
+/* ---- sidebar ---------------------------------------------------------------------------------------- */
+
+.shell-side {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; min-height: 0; padding: var(--space-3) var(--space-2);
+  border-right: 1px solid var(--line); background: var(--surface-subtle); color: var(--ink); font-size: var(--text-sm); line-height: var(--lh);
+}
+.shell[data-sidebar="collapsed"] .shell-side { display: none; }
+/* A row that rests (a run of the old runtime goes on) is not lit by the pointer. */
+.shell-side .ui-row:disabled { cursor: default; }
+.shell-side .ui-row:disabled:hover { background: transparent; }
+.shell-side .ui-row.is-selected:disabled:hover { background: var(--selected); }
+
+/* "새 대화" with the search and fold buttons on its line. */
+.shell-side-top { display: flex; align-items: center; gap: 2px; }
+.shell-side-top .ui-row { flex: 1 1 auto; width: auto; min-width: 0; }
+
+/* The search field: folded away until its button is pressed. */
+.shell-search {
+  display: flex; flex: none; align-items: center; gap: var(--space-2); height: var(--size-control); margin: var(--space-1) 0; padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--muted);
+}
+.shell-search:focus-within { outline: 2px solid var(--focus); outline-offset: -1px; }
+/* Said with the sidebar in front: the old screens style every input[type="search"] of their page. */
+.shell-side .shell-search-input {
+  flex: 1 1 auto; min-width: 0; max-width: none; height: 100%; padding: 0; border: 0; border-radius: 0; outline: 0; background: transparent;
+  color: var(--ink); font-family: inherit; font-size: var(--text-sm);
+}
+.shell-side .shell-search-input::placeholder { color: var(--faint); }
+
+/* The title of the section and the filter button at its end. */
+.shell-section { display: flex; flex: none; align-items: center; gap: var(--space-2); min-height: var(--size-control); margin-top: var(--space-3); padding-left: var(--space-2); }
+.shell-section .ui-section-title { flex: 1 1 auto; min-width: 0; padding: 0; overflow: hidden; font-weight: var(--weight-regular); text-overflow: ellipsis; white-space: nowrap; }
+.shell-section [data-active="true"] { color: var(--ink); }
+
+/* Reserve room for the conversations when a window has many tabs. */
+.shell-tabs { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+.shell-tabs-head { margin-top: var(--space-2); }
+.shell-tab-list { max-height: calc(var(--size-control) * 4); }
+
+/* Tab and conversation lists scroll inside the sidebar. */
+.shell-list {
+  display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-height: 0; margin: 0; padding: var(--space-1) 0; overflow-y: auto; list-style: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--ink) var(--space-2), var(--ink) calc(100% - var(--space-2)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, var(--ink) var(--space-2), var(--ink) calc(100% - var(--space-2)), transparent 100%);
+}
+.shell-list > li { flex: none; min-width: 0; }
+.shell-tab-list > li { display: flex; align-items: center; gap: var(--space-1); border-radius: var(--radius-md); }
+.shell-tab-list > li:has(.ui-row.is-selected) { background: var(--selected); box-shadow: var(--shadow-1); }
+.shell-tab-list .ui-row { flex: 1 1 auto; min-width: 0; }
+.shell-tab-list .ui-row.is-selected { box-shadow: none; }
+.shell-tab-list .ui-button { flex: none; }
+.shell-tab-list .ui-button:focus-visible { outline-offset: var(--focus-ring-offset-inset); }
+.shell-tab-list > li { flex-wrap: wrap; }
+.shell-tab-actions { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: var(--space-1); padding: 0 var(--space-2) var(--space-1); }
+.shell-tab-actions[hidden] { display: none; }
+.shell-tab-group-label { flex: 1 0 100%; color: var(--muted); font-size: var(--text-xs); }
+.shell-tab-actions .shell-tab-group-name, .shell-tab-actions .shell-tab-group-select { flex: 1 1 8em; width: auto; min-width: 0; }
+.shell-tab-actions [hidden] { display: none; }
+.shell-tab-zoom-value { flex: 1 0 auto; align-self: center; color: var(--muted); font-size: var(--text-xs); }
+.shell-tab-more { padding-inline: var(--space-2); color: var(--muted); }
+.shell-tab-more[aria-expanded="true"] { background: var(--sunken); color: var(--ink); }
+.shell-tab-pin { padding-inline: var(--space-2); color: var(--muted); }
+.shell-tab-pin[aria-pressed="true"], .shell-tab-actions [data-role="browser-tab-mute"][aria-pressed="true"] { background: var(--sunken); color: var(--ink); }
+/* Drag grip (pointer only) and the insertion cue shown above/below the row under the pointer. */
+.shell-tab-grip { flex: none; order: -1; padding-inline: var(--space-1); color: var(--muted); font-size: var(--text-xs); line-height: 1; letter-spacing: -0.15em; cursor: grab; user-select: none; }
+.shell-tab-grip[draggable="false"] { cursor: default; opacity: 0.4; }
+.shell-tab-grip[hidden] { display: none; }
+.shell-tab-list > li[data-drop="before"] { box-shadow: inset 0 2px 0 var(--accent, currentColor); }
+.shell-tab-list > li[data-drop="after"] { box-shadow: inset 0 -2px 0 var(--accent, currentColor); }
+/* The ring stays inside the row: the list clips what lies outside it. */
+.shell-list .ui-row:focus-visible { outline-offset: var(--focus-ring-offset-inset); }
+.shell-list::-webkit-scrollbar { width: var(--scrollbar-width); }
+.shell-list::-webkit-scrollbar-track { background: transparent; }
+.shell-list::-webkit-scrollbar-thumb { border-radius: var(--radius-full); background: var(--line-strong); }
+.shell-list::-webkit-scrollbar-button { display: none; }
+/* A row of the 보관함: the title to read (it wraps rather than hides) and the visible 보관 해제 button. */
+.shell-archived-row { display: flex; align-items: center; gap: var(--space-2); width: 100%; cursor: default; }
+.shell-archived-row:hover { background: transparent; }
+.shell-archived-row .ui-row-label { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.shell-archived-row .ui-button { flex: none; }
+.shell-list-status { flex: none; margin: 0; padding: var(--space-1) var(--space-2); color: var(--muted); font-size: var(--text-sm); word-break: keep-all; overflow-wrap: break-word; }
+.shell-side-foot { flex: none; }
+
+/* ---- chat column -------------------------------------------------------------------------------------- */
+
+/* Flex column filling the chat canvas directly without nested card borders. */
+.shell-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: var(--canvas);
+  box-shadow: none;
+}
+.shell[data-sidebar="collapsed"] .shell-chat { margin-left: 0; }
+.shell-chat > * { flex: 0 0 auto; }
+.shell-chat > .shell-stage { flex: 1 1 auto; }
+
+/* The header: clean canvas bar anchored across the chat column. */
+.shell-head {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: var(--space-1); min-width: 0;
+  min-height: calc(var(--size-control) + var(--space-3) * 2);
+  margin-inline: calc(var(--space-5) * -1); padding-inline: var(--space-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--glass-surface-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+/* The button that brings the sidebar back: only while the sidebar is folded away (or the window is narrow). */
+.shell-open { display: none; }
+.shell[data-sidebar="collapsed"] .shell-open { display: inline-flex; }
+.shell-heading { display: flex; flex: 0 1 auto; min-width: 0; margin: 0; }
+.shell-title {
+  display: block; min-width: 0; max-width: 100%; height: var(--size-control); padding: 0 var(--space-2); overflow: hidden;
+  border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink);
+  font-family: inherit; font-size: var(--text-md); font-weight: var(--weight-strong); line-height: var(--lh);
+  text-align: left; text-overflow: ellipsis; white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press);
+}
+.shell-title:hover { background: var(--hover); }
+.shell-title:active:not([aria-disabled="true"]) { transform: scale(0.98); }
+.shell-title[aria-disabled="true"] { cursor: default; }
+.shell-title[aria-disabled="true"]:hover { background: transparent; }
+/* The name is edited where it stands: the field is as wide as the name (and never narrower than a short one). */
+.shell-rename { display: flex; flex: 0 1 auto; min-width: 0; margin: 0; }
+.shell-head .shell-rename-input {
+  field-sizing: content; min-width: 12rem; max-width: 100%; height: var(--size-control); padding: 0 calc(var(--space-2) - 1px);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink);
+  font-family: inherit; font-size: var(--text-md); font-weight: var(--weight-strong);
+}
+.shell-head .shell-rename-input:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; }
+.shell-head .ui-badge { flex: none; margin-inline: var(--space-1); }
+/* The provider and model selects of a conversation of the old runtime keep their own look. */
+.shell-head .model-picker { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; font-size: var(--text-sm); }
+.shell-head .model-picker select { flex: 0 1 auto; min-width: 0; max-width: 12rem; }
+
+/* The question before "비우기" and "삭제", as wide as the text. */
+.shell-confirm {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); width: min(820px, 100%); margin-inline: auto;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border: 1px solid var(--danger-border); border-radius: var(--radius-lg); background: var(--danger-bg); color: var(--ink);
+  font-size: var(--text-sm); line-height: var(--lh);
+}
+.shell-confirm > .ui-icon { color: var(--danger); }
+.shell-confirm-text { flex: 1 1 12rem; min-width: 0; margin: 0; word-break: keep-all; overflow-wrap: break-word; }
+.shell-confirm-actions { display: flex; flex: none; gap: var(--space-2); margin-left: auto; }
+.shell-message { width: min(820px, 100%); margin-inline: auto; }
+
+/* "대화 파일": one folder of artifacts/ of the conversation, read only (shell-frame.js). */
+.shell-files {
+  width: min(820px, 100%); margin-inline: auto; padding: var(--space-2) var(--space-3); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1); font-size: var(--text-sm); line-height: var(--lh);
+}
+.shell-files-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.shell-files-title { margin: 0; font-weight: var(--weight-strong); }
+.shell-files-path { flex: 1 1 8rem; min-width: 0; margin: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.shell-files-status { margin: var(--space-2) 0 0; color: var(--muted); }
+.shell-files-status.is-error { color: var(--danger); }
+.shell-files-list { max-height: 18rem; margin: var(--space-2) 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.shell-files-entry { width: 100%; text-decoration: none; color: inherit; }
+.shell-files-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.shell-files-item > .shell-files-entry { flex: 1 1 0; min-width: 0; width: auto; }
+.shell-files-item:has(> :is([data-role="conversation-file-preview-open"], [data-role="conversation-trash-purge"])) > .shell-files-entry { flex-basis: min(100%, 8rem); }
+.shell-files .session-image-preview-img { min-width: 0; max-height: min(12rem, 40vh); }
+.shell-files .session-image-preview-img[hidden] { display: none; }
+.shell-files-rename-button { flex: none; }
+.shell-files-rename { display: flex; flex: 1 1 100%; align-items: center; gap: var(--space-2); }
+.shell-files-rename-input { flex: 1 1 0; min-width: 0; }
+.shell-files-item--editing .shell-files-status { flex: 1 1 100%; margin-top: 0; }
+.shell-files-size { flex: none; margin-left: auto; color: var(--muted); font-size: var(--text-xs); }
+/* "파일 추가": the question (name, 추가 / 취소) between the head and the list. */
+.shell-files-add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-2); padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.shell-files-add .shell-files-status { flex: 1 1 100%; margin-top: 0; overflow-wrap: anywhere; }
+.shell-files-add-batch-list { flex: 1 1 100%; min-width: 0; max-height: min(12rem, 25vh); margin: 0; }
+.shell-files-add-batch-file { display: flex; align-items: baseline; gap: var(--space-2); padding-block: var(--space-1); }
+.shell-files-add-batch-name { min-width: 0; overflow-wrap: anywhere; }
+.shell-files-add-batch-actions { flex-wrap: wrap; }
+.shell-files-add-batch-actions .shell-files-rename-input { min-width: min(100%, 12rem); }
+/* "휴지통으로" asks below the row of the file; "휴지통" lists what was moved, under the folder. */
+.shell-files-item--editing .ui-row-label { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shell-files-item--editing .shell-files-status { overflow-wrap: anywhere; }
+.shell-files-trash { margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--line); }
+.shell-files-trash .ui-row-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shell-files-trash-time { flex: 1 1 100%; color: var(--muted); font-size: var(--text-xs); }
+
+/* "대화 사본 저장…": the preview of the text that will be written, one box per message. */
+.shell-snapshot .shell-files-title[data-role="conversation-snapshot-title"] { flex: 1 1 8rem; min-width: 0; overflow: hidden; color: var(--muted); font-weight: normal; text-overflow: ellipsis; white-space: nowrap; }
+.snapshot-list, .snapshot-messages { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.snapshot-list { max-height: 22rem; overflow-y: auto; }
+.snapshot-turn { margin-bottom: var(--space-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); }
+.snapshot-turn-head { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--text-xs); }
+.snapshot-message-label { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-1); }
+.snapshot-message-label > input { flex: none; margin-top: .35em; }
+.snapshot-role { flex: none; min-width: 3.5rem; color: var(--muted); font-size: var(--text-xs); }
+.snapshot-text { flex: 1 1 0; min-width: 0; max-height: 10rem; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* "대화 요약 고정…": the personal summary above the transcript, and its editor (shell-frame.js). */
+.shell-summary { width: min(820px, 100%); margin-inline: auto; padding: var(--space-2) var(--space-3); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1); font-size: var(--text-sm); line-height: var(--lh); }
+.shell-summary-text { max-height: 9rem; margin: var(--space-1) 0 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.shell-summary-form { display: flex; flex-direction: column; gap: var(--space-2); }
+.shell-summary-input { box-sizing: border-box; width: 100%; min-height: 5rem; resize: vertical; font: inherit; }
+.shell-summary-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.shell-summary-status { margin: 0; color: var(--muted); }
+.shell-summary-status.is-error { color: var(--danger); }
+
+/* "이 대화에서 찾기…": the words, the results (one button each) and the whole message of the chosen one. */
+.shell-transcript-search { max-height: 60vh; overflow-y: auto; }
+.shell-transcript-search .shell-files-title[data-role="conversation-search-title"] { flex: 1 1 8rem; min-width: 0; overflow: hidden; color: var(--muted); font-weight: normal; text-overflow: ellipsis; white-space: nowrap; }
+.shell-transcript-search .shell-search-input { flex: 1 1 0; min-width: 0; }
+.search-results { max-height: 14rem; margin: var(--space-2) 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.search-result { display: flex; align-items: flex-start; gap: var(--space-2); width: 100%; padding: var(--space-1) var(--space-2); border: 1px solid transparent; border-radius: var(--radius-md);
+  background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press); }
+.search-result:hover { background: var(--hover, transparent); }
+.search-result:active { transform: scale(0.985); }
+.search-result[aria-current="true"] { border-color: var(--line-strong); }
+.search-excerpt { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.search-excerpt mark { background: none; color: inherit; font-weight: var(--weight-strong); text-decoration: underline; }
+.search-full { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); }
+.search-full-text { max-height: 14rem; margin-top: var(--space-2); overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* The transcript, and centered brand empty screen lockup before the conversation begins. */
+.shell-stage { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.shell-stage > .scroller { position: relative; z-index: 1; flex: 1 1 auto; }
+.shell-empty-decor {
+  position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: var(--space-2);
+  padding: var(--space-5); text-align: center; pointer-events: none; user-select: none;
+}
+.shell-empty-sub { color: var(--muted); font-size: var(--text-sm); line-height: var(--lh-tight); word-break: keep-all; overflow-wrap: break-word; }
+.shell-wordmark {
+  margin: 0; color: var(--ink); font-size: var(--text-xl); font-weight: var(--weight-strong); letter-spacing: var(--track-display);
+  pointer-events: none; user-select: none;
+}
+/* The empty line of the transcript says nothing on this page. */
+.shell-chat .empty:empty { display: none; }
+
+/* ---- narrow window: the sidebar is not part of the page, it opens over the content ---------------------- */
+
+.shell-scrim { display: none; }
+@keyframes shell-drawer-in {
+  from { opacity: 0; transform: translateX(calc(-1 * var(--space-4))); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (max-width: 720px) {
+  .shell, .shell[data-sidebar="collapsed"] { grid-template-columns: minmax(0, 1fr); }
+  .shell .shell-side { display: none; }
+  .shell[data-overlay="open"] .shell-side {
+    display: flex; position: fixed; z-index: var(--z-overlay); inset: 0 auto 0 0; width: min(var(--size-sidebar), 86vw);
+    background: var(--glass-surface-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    box-shadow: var(--shadow-glass); transform-origin: left center; animation: shell-drawer-in var(--dur-spring) var(--ease-spring);
+  }
+  .shell[data-overlay="open"] .shell-scrim { display: block; position: fixed; z-index: var(--z-scrim); inset: 0; background: var(--scrim); }
+  .shell .shell-open { display: inline-flex; }
+  .shell-chat { margin: 0; padding: 0 var(--space-3) var(--space-3); border: 0; border-radius: 0; box-shadow: none; }
+  .shell-head { margin-inline: calc(var(--space-1) * -1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-title, .search-result { transition: none; }
+  .shell-title:active, .search-result:active { transform: none; }
+  .shell[data-overlay="open"] .shell-side { animation: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .shell-head, .shell[data-overlay="open"] .shell-side {
+    background: var(--canvas); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .shell[data-overlay="open"] .shell-side { background: var(--surface-subtle); box-shadow: var(--shadow-2); }
+}
+
+@media (prefers-contrast: more) {
+  .shell-side { border-right-width: var(--focus-ring-width); }
+  .shell-head { border-bottom-width: var(--focus-ring-width); }
+  .shell-files, .shell-summary, .shell-confirm { border-width: var(--focus-ring-width); }
+}
+
+/* Tab preview: a read-only live video of a tab the user chose in the browser's share dialog. */
+.shell-preview { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); }
+.shell-preview-frame { border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: var(--sunken); }
+.shell-preview-frame[hidden] { display: none; }
+.shell-preview-video { display: block; width: 100%; max-height: 40vh; object-fit: contain; pointer-events: none; }

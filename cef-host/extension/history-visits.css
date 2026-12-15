@@ -1,0 +1,68 @@
+#hv-timeline > summary { cursor: pointer; font-weight: 650; transition: color var(--dur-fast, 120ms) var(--ease-spring, ease); }
+#hv-timeline > summary:hover { color: var(--accent); }
+#hv-timeline > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hv-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-height: 420px; overflow: auto; }
+.hv-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: background var(--dur-fast, 120ms) var(--ease-spring, ease), border-color var(--dur-fast, 120ms) var(--ease-spring, ease), transform var(--dur-press, 90ms) var(--ease-press, ease);
+}
+.hv-item:hover { background: var(--hover); border-color: var(--line-strong, var(--line)); }
+.hv-item:active { transform: scale(0.985); }
+.hv-item[aria-current="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.hv-title { font-weight: 600; }
+.hv-url, .hv-meta { color: var(--muted); }
+.hv-day { font-weight: 650; padding-top: 4px; }
+.hv-time { font-variant-numeric: tabular-nums; }
+.sync-button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: var(--shadow-pill, none); }
+.hv-period-bar .sync-button, [data-role="hv-period"] { border-radius: 999px; }
+a.sync-button { text-decoration: none; }
+.hv-top-row {
+  display: grid; gap: 2px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
+  transition: background var(--dur-fast, 120ms) var(--ease-spring, ease), border-color var(--dur-fast, 120ms) var(--ease-spring, ease), transform var(--dur-press, 90ms) var(--ease-press, ease);
+}
+a.hv-top-row:hover { background: var(--hover); border-color: var(--line-strong, var(--line)); }
+a.hv-top-row:active { transform: scale(0.985); }
+a.hv-top-row:focus-visible, .hv-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hv-top-pages { margin: 4px 12px 8px; }
+.hv-top-pages > summary { width: fit-content; color: var(--ink); cursor: pointer; }
+.hv-top-pages > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hv-top-count { font-variant-numeric: tabular-nums; color: var(--muted); }
+.hv-danger { display: grid; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.hv-danger h3, .hv-danger h4, .hv-danger p { margin: 0; }
+.hv-confirm { display: grid; gap: 8px; padding: 12px; border: 2px solid var(--danger, #b3261e); border-radius: 8px; background: var(--canvas); }
+.hv-confirm[hidden] { display: none; }
+.hv-danger-button { border-color: var(--danger, #b3261e); color: var(--danger, #b3261e); }
+.ht-row {
+  display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); overflow-wrap: anywhere; cursor: pointer;
+  transition: background var(--dur-fast, 120ms) var(--ease-spring, ease), border-color var(--dur-fast, 120ms) var(--ease-spring, ease), transform var(--dur-press, 90ms) var(--ease-press, ease);
+}
+.ht-row:hover { background: var(--hover); border-color: var(--line-strong, var(--line)); }
+.ht-row:active { transform: scale(0.985); }
+.ht-body { display: grid; gap: 2px; min-width: 0; }
+#ht-progress { width: 100%; }
+#ht-pager { align-items: center; }
+#ht-pager[hidden] { display: none; }
+#ht-page { width: 6ch; }
+#ht-source-picker { display: grid; gap: 8px; }
+#ht-source-picker[hidden] { display: none; }
+.hv-danger-button:disabled, #hv-delete:disabled, #hv-range-delete:disabled { opacity: 0.6; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-item, a.hv-top-row, .ht-row, #hv-timeline > summary { transition: none; }
+  .hv-item:active, a.hv-top-row:active, .ht-row:active { transform: none; }
+}
+
+@media (prefers-contrast: more) {
+  .hv-item, .hv-top-row, .ht-row, .hv-confirm { border-width: 2px; }
+}

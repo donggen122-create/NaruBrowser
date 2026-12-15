@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>대화 공유 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="cloud-sync.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+  <main class="sync-page">
+    <header class="sync-header">
+      <a class="sync-back" href="settings.html">설정으로 돌아가기</a>
+      <h1>대화 공유</h1>
+      <p>직접 고른 대화를 나루 서버에 올리고, 링크를 아는 사람만 읽게 할 수 있습니다. 올리기, 목록 확인, 폐기는 아래 버튼을 눌렀을 때만 서버로 전송됩니다.</p>
+    </header>
+
+    <section class="sync-card" aria-labelledby="share-server-title">
+      <h2 id="share-server-title">서버 연결</h2>
+      <div class="sync-fields">
+        <label>
+          서버 주소
+          <input id="share-endpoint" type="text" inputmode="url" placeholder="https://sync.example.com" autocomplete="off" spellcheck="false" maxlength="512">
+        </label>
+        <label>
+          계정 ID
+          <input id="share-account" type="text" autocomplete="off" spellcheck="false" maxlength="64">
+        </label>
+        <label>
+          관리자 또는 기기 토큰
+          <input id="share-token" type="password" autocomplete="off" spellcheck="false" maxlength="108" aria-describedby="share-token-help">
+        </label>
+      </div>
+      <p id="share-token-help" class="sync-muted">토큰은 저장되지 않으며 서버 주소나 계정 ID를 바꾸거나 이 화면을 닫으면 지워집니다.</p>
+    </section>
+
+    <section id="share-draft" class="sync-card" aria-labelledby="share-draft-title" hidden>
+      <h2 id="share-draft-title">공유할 대화</h2>
+      <p class="sync-muted">아래 내용이 그대로 서버에 올라갑니다. 끝까지 읽고 확인하세요.</p>
+      <label>
+        제목 (UTF-8 120바이트 이하)
+        <input id="share-title" type="text" autocomplete="off" spellcheck="false" maxlength="512" aria-describedby="share-title-note">
+      </label>
+      <p id="share-title-note" class="sync-muted" role="alert"></p>
+      <div id="share-messages"></div>
+      <label>
+        공유 기간
+        <select id="share-ttl">
+          <option value="86400">1일</option>
+          <option value="604800" selected>7일</option>
+          <option value="2592000">30일</option>
+        </select>
+      </label>
+      <label>
+        <span><input id="share-confirm" type="checkbox" disabled> 위 제목과 대화 전체를 확인했고, 링크를 가진 사람이 읽을 수 있음에 동의합니다.</span>
+      </label>
+      <div class="sync-actions">
+        <button id="share-create" class="sync-button sync-primary" type="button" disabled>서버에 올려 링크 만들기</button>
+      </div>
+    </section>
+
+    <section id="share-result" class="sync-card" aria-labelledby="share-result-title" hidden>
+      <h2 id="share-result-title">공유 링크</h2>
+      <p class="sync-muted">링크에는 비밀 값이 들어 있습니다. 공유할 사람에게만 직접 전달하세요. 나루는 링크를 자동으로 열거나 게시하지 않습니다.</p>
+      <p id="share-link" class="sync-address"></p>
+      <div class="sync-actions">
+        <button id="share-copy" class="sync-button" type="button" disabled>링크 복사</button>
+      </div>
+    </section>
+
+    <section class="sync-card" aria-labelledby="share-list-title">
+      <h2 id="share-list-title">내 공유</h2>
+      <div class="sync-actions">
+        <button id="share-list" class="sync-button" type="button" disabled>공유 목록 불러오기</button>
+      </div>
+      <ul id="share-items"></ul>
+      <aside id="share-revoke-box" class="sync-card sync-conflict" aria-labelledby="share-revoke-title" hidden>
+        <h2 id="share-revoke-title">공유를 폐기할까요?</h2>
+        <p id="share-revoke-note"></p>
+        <div class="sync-actions">
+          <button id="share-revoke-confirm" class="sync-button sync-primary" type="button">폐기</button>
+          <button id="share-revoke-cancel" class="sync-button" type="button">취소</button>
+        </div>
+      </aside>
+    </section>
+
+    <p id="share-status" class="sync-status" role="status" aria-live="polite"></p>
+  </main>
+  <script src="naru-api.js"></script>
+  <script src="conversation-share.js"></script>
+</body>
+</html>

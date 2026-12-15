@@ -1,0 +1,81 @@
+/* The controls of the old shared views (ai-view.js) on the settings, tasks and routines pages, drawn with the look of
+   the kit (ui.css): buttons, fields, notices, badges. The pages carry the class `ui-page`. Tokens only
+   (tests/cef-shell/ui-style.test.cjs; docs/CEF_UI_OVERHAUL.md 5.1, 6.7). */
+
+.ui-page {
+  background: var(--canvas); color: var(--ink); font-family: var(--font); font-size: var(--text-md); line-height: var(--lh);
+  font-optical-sizing: auto; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
+}
+.ui-page h1, .ui-page h2, .ui-page h3, .ui-page h4 { line-height: var(--lh-tight); letter-spacing: var(--track-heading); }
+.ui-page .muted { color: var(--muted); font-size: var(--text-sm); word-break: keep-all; overflow-wrap: break-word; }
+.ui-page code { font-family: var(--font-mono); font-size: var(--text-xs); }
+
+/* ---- buttons: the bordered button of the settings, the round black one, the text one -------------------------- */
+
+.ui-page :is(.small-button, .primary-button, .text-button, .plain-button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  height: var(--size-control-sm); padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  background: var(--surface); color: var(--ink); font-family: inherit; font-size: var(--text-sm); line-height: 1; white-space: nowrap;
+  text-decoration: none; cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-spring), color var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press), opacity var(--dur-fast);
+}
+.ui-page .plain-button { height: var(--size-control); }
+.ui-page :is(.small-button, .text-button, .plain-button):hover:not(:disabled) { background: var(--hover); }
+.ui-page .primary-button { height: var(--size-control); border-color: var(--accent); border-radius: var(--radius-full); background: var(--accent); color: var(--accent-ink); }
+.ui-page .primary-button:hover:not(:disabled) { filter: brightness(1.08); box-shadow: var(--shadow-1); }
+.ui-page :is(.small-button, .primary-button, .text-button, .plain-button):active:not(:disabled) { transform: scale(0.97); }
+.ui-page .text-button { border-color: transparent; background: transparent; color: var(--muted); text-decoration: none; }
+.ui-page .text-button:hover:not(:disabled) { color: var(--ink); }
+.ui-page :is(.small-button, .primary-button, .text-button, .plain-button):disabled { opacity: 0.45; cursor: default; }
+.ui-page :is(.small-button, .primary-button, .text-button, .plain-button):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* A dangerous action: the words only are red. */
+.ui-page :is(.small-button, .text-button).is-danger { color: var(--danger); }
+.ui-page .row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+/* ---- fields ------------------------------------------------------------------------------------------------ */
+
+.ui-page :is(select, input[type="text"], input[type="search"], input[type="password"], input[type="time"], input[type="number"], input[type="datetime-local"], textarea) {
+  min-width: 0; max-width: 100%; padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  background: var(--surface); color: var(--ink); font-family: inherit; font-size: var(--text-sm); line-height: var(--lh);
+  transition: border-color var(--dur-fast) var(--ease-press), box-shadow var(--dur-fast) var(--ease-press);
+}
+.ui-page :is(select, input[type="text"], input[type="search"], input[type="password"], input[type="time"], input[type="number"], input[type="datetime-local"]) { height: var(--size-control); }
+.ui-page textarea { width: 100%; padding: var(--space-2) var(--space-3); resize: vertical; }
+.ui-page :is(select, input, textarea)::placeholder { color: var(--faint); }
+.ui-page :is(select, input[type="text"], input[type="search"], input[type="password"], input[type="time"], input[type="number"], input[type="datetime-local"], textarea):focus-visible {
+  border-color: var(--focus); outline: 2px solid var(--focus); outline-offset: -1px;
+}
+.ui-page :is(select, input, textarea):disabled { opacity: 0.45; }
+.ui-page input[type="checkbox"], .ui-page input[type="radio"] { width: var(--size-icon); height: var(--size-icon); margin: 0; accent-color: var(--accent); }
+
+/* ---- notices and badges ------------------------------------------------------------------------------------ */
+
+.ui-page .notice {
+  margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--sunken); color: var(--muted);
+  font-size: var(--text-sm); line-height: var(--lh); word-break: keep-all; overflow-wrap: break-word;
+}
+.ui-page .notice.is-error { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger); }
+.ui-page .badge {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm);
+  background: var(--sunken); color: var(--muted); font-size: var(--text-xs); line-height: 1; white-space: nowrap;
+}
+.ui-page .ui-badge[data-status="failed"], .ui-page .ui-badge[data-status="errored"], .ui-page .ui-badge[data-status="refused"] { background: var(--danger-bg); color: var(--danger); }
+.ui-page .ui-badge[data-status="waiting_approval"], .ui-page .ui-badge[data-status="suspended"], .ui-page .ui-badge[data-status="limit_reached"],
+.ui-page .ui-badge[data-status="interrupted"], .ui-page .ui-badge[data-status="missed"] { background: var(--warn-bg); color: var(--warn); }
+
+/* ---- an asking line (a delete that waits for its answer) ------------------------------------------------------ */
+
+.ui-page .confirm { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--danger-border); border-radius: var(--radius-lg); background: var(--danger-bg); font-size: var(--text-sm); word-break: keep-all; overflow-wrap: break-word; }
+.ui-page .confirm p { margin: 0; }
+.ui-page .inline-edit { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-page :is(.small-button, .primary-button, .text-button, .plain-button), .ui-page :is(select, input, textarea) { transition: none; }
+  .ui-page :is(.small-button, .primary-button, .text-button, .plain-button):active:not(:disabled) { transform: none; }
+}
+
+@media (prefers-contrast: more) {
+  .ui-page :is(.small-button, .primary-button, .plain-button, select, input[type="text"], input[type="search"], input[type="password"], textarea, .notice, .badge) {
+    border-width: var(--focus-ring-width);
+  }
+}

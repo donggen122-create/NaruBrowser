@@ -1,0 +1,18 @@
+.bt-preview { background: var(--canvas); }
+.bt-preview h3, .bt-preview h4 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 650; }
+.bt-profile { display: grid; gap: 10px; }
+.bt-profile-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 650; }
+.bt-check { display: flex !important; align-items: center; gap: 8px; }
+.bt-check input { width: auto; }
+.bt-source { display: grid; gap: 8px; margin: 0; padding: 8px 12px; border: 1px solid var(--line, currentColor); border-radius: 8px; }
+.bt-source[hidden] { display: none; }
+.bt-source legend { font-weight: 650; padding: 0 4px; }
+.bt-source .bt-list { list-style: none; padding-left: 0; }
+.bt-source-pager { align-items: center; flex-wrap: wrap; }
+.bt-list {
+  margin: 0;
+  padding-left: 20px;
+  max-height: 240px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}

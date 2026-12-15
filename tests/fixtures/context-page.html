@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>나루 본문 추출 QA</title>
+<style>.display-hidden{display:none}.visibility-hidden{visibility:hidden}</style>
+</head><body>
+<h1>CONTEXT_VISIBLE_HEADING</h1><p>CONTEXT_VISIBLE_BODY 한글과 이모지 😀를 읽습니다.</p>
+<div hidden>CONTEXT_SECRET_HIDDEN</div><div class="display-hidden">CONTEXT_SECRET_DISPLAY</div>
+<div class="visibility-hidden"><span>CONTEXT_SECRET_VISIBILITY</span></div>
+<div aria-hidden="true"><span>CONTEXT_SECRET_ARIA</span></div>
+<form><p>CONTEXT_SECRET_FORM</p><input value="CONTEXT_SECRET_INPUT"><input type="password" value="CONTEXT_SECRET_PASSWORD"></form>
+<textarea>CONTEXT_SECRET_TEXTAREA</textarea><select><option>CONTEXT_SECRET_SELECT</option></select>
+<div contenteditable="true"><span>CONTEXT_SECRET_EDITABLE</span></div>
+<div role="textbox"><span>CONTEXT_SECRET_TEXTBOX</span></div>
+<div contenteditable="false">CONTEXT_VISIBLE_NOT_EDITABLE</div>
+<template>CONTEXT_SECRET_TEMPLATE</template><noscript>CONTEXT_SECRET_NOSCRIPT</noscript>
+<svg xmlns="http://www.w3.org/2000/svg"><text>CONTEXT_SECRET_SVG</text></svg>
+<iframe title="제외 대상" srcdoc="<p>CONTEXT_SECRET_FRAME</p>"></iframe>
+<div id="stress"></div>
+<script>
+// Root's Node/CDP QA can load this page, extract only after a deliberate action,
+// and assert visible sentinels present / every CONTEXT_SECRET_* sentinel absent.
+// ?stress=chars checks the 24k scalar cap; ?stress=nodes checks the 20k node cap.
+const stress = new URLSearchParams(location.search).get('stress');
+if (stress === 'chars') document.getElementById('stress').textContent = '😀'.repeat(25000);
+if (stress === 'nodes') {
+  const fragment = document.createDocumentFragment();
+  for (let i = 0; i < 21000; i++) { const span = document.createElement('span'); span.textContent = ' '; fragment.appendChild(span); }
+  const afterLimit = document.createElement('p'); afterLimit.textContent = 'CONTEXT_AFTER_NODE_LIMIT'; fragment.appendChild(afterLimit);
+  document.getElementById('stress').appendChild(fragment);
+}
+// CONTEXT_SECRET_SCRIPT must never appear in extracted text.
+</script>
+</body></html>

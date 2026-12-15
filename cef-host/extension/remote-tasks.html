@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://naru-api.localhost; form-action 'none'; base-uri 'none'">
+  <title>기기 간 작업 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="ui-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="remote-tasks.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+<main>
+  <h1>기기 간 작업</h1>
+  <form id="connect-form">
+    <fieldset id="connection-inputs">
+      <legend>서버 연결</legend>
+      <label>서버 주소<input id="endpoint" type="url" placeholder="https://naru.example" required></label>
+      <div class="pair">
+        <label>계정 ID<input id="account" maxlength="64" required></label>
+        <label>역할<select id="role"><option value="sender">관리자로 보내기</option><option value="receiver">이 기기에서 받기</option></select></label>
+      </div>
+      <label><span id="token-label">관리자 토큰</span><input id="token" type="password" autocomplete="off" spellcheck="false" required></label>
+    </fieldset>
+    <div class="actions"><button id="connect" type="submit">연결</button><button id="disconnect" type="button">연결 해제</button><span id="connected" role="status"></span></div>
+  </form>
+  <section id="sender" hidden>
+    <h2>작업 보내기</h2>
+    <fieldset id="send-controls">
+      <div class="pair"><label>대상 기기<select id="target"></select></label><button id="devices" type="button">기기 새로고침</button></div>
+      <label>작업<select id="kind"><option value="device_info">나루 버전과 지원 작업</option><option value="count_text">텍스트 글자 수</option><option value="share_link">다른 기기에 웹 링크 보내기</option></select></label>
+      <label id="text-label" hidden>대상 기기에 보낼 텍스트<textarea id="input-text" rows="4" maxlength="4096"></textarea></label>
+      <label id="url-label" hidden>대상 기기에 보낼 웹 주소<textarea id="input-url" rows="3" maxlength="4096" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false"></textarea></label>
+      <div class="actions"><button id="send" type="button">선택한 기기에 보내기</button><button id="retry" type="button" hidden>이전 전송 재시도</button></div>
+      <pre id="pending-link" class="task-details" dir="ltr" hidden></pre>
+      <label>작업 ID<input id="sent-id" maxlength="64" spellcheck="false"></label>
+      <div class="actions"><button id="read" type="button">결과 확인</button><button id="cancel" type="button">작업 취소</button></div>
+    </fieldset>
+    <p id="sent" role="status"></p>
+    <pre id="sent-url" class="task-details" dir="ltr" hidden></pre>
+  </section>
+  <section id="receiver" hidden>
+    <h2>이 기기의 작업</h2>
+    <fieldset id="receive-controls">
+      <button id="receive" type="button">작업 받기 · 다시 확인</button>
+      <p id="received" role="status"></p>
+      <div id="decision" hidden>
+        <h3 id="task-kind"></h3>
+        <p id="task-sender"></p>
+        <p id="task-profile" hidden></p>
+        <pre id="task-text" class="task-details"></pre>
+        <p id="expiry"></p>
+        <div class="actions"><button id="allow" type="button">승인하고 실행</button><button id="reject" type="button">거절</button></div>
+      </div>
+      <div id="received-link" hidden>
+        <pre id="received-url" class="task-details" dir="ltr"></pre>
+        <div class="actions"><button id="open-link" type="button">새 탭에서 열기</button><span id="link-opened" role="status"></span></div>
+      </div>
+    </fieldset>
+  </section>
+  <p id="error" role="alert"></p>
+</main>
+<script src="naru-api.js"></script>
+<script src="remote-tasks.js"></script>
+</body>
+</html>

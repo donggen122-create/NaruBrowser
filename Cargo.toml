@@ -1,0 +1,121 @@
+[package]
+name = "naru-browser"
+version = "1.0.0"
+edition = "2021"
+default-run = "naru"
+description = "A personal Rust browser shell with an isolated Chromium profile"
+license = "MIT"
+
+# Engine-independent core library and CEF host helper binaries.
+[features]
+default = []
+
+[[bin]]
+name = "naru"
+path = "src/bin/naru.rs"
+
+[[bin]]
+name = "naru-browser-mcp"
+path = "src/ai/claude_agent_main.rs"
+
+# Reads the text of one PDF for `read_file`, in a process of its own that
+# the browser starts inside a job object (`agent_rt::pdf`). It is looked up
+# in the folder of the running exe and builds without the WebView2 host.
+[[bin]]
+name = "naru-pdf-text"
+path = "src/agent_rt/pdf/child_main.rs"
+
+# Shell handoff of the MSI's Windows Default Apps registration: the open
+# command of the http/https and .htm/.html ProgIDs. Accepts one http(s)
+# address or local .htm/.html file and starts the naru-cef.exe next to it
+# with fixed `--profile=`/`--url=` arguments. Uses neither the library nor the
+# WebView2 host.
+[[bin]]
+name = "naru-open"
+path = "src/bin/naru-open.rs"
+
+# Console commands for the profiles of an installed or portable CEF host.
+[[bin]]
+name = "naru-cli"
+path = "src/bin/naru-cli.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+url = "2"
+percent-encoding = "2"
+base64 = "0.22"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+sha2 = "0.10"
+unicode-normalization = "0.1.26"
+unicode-properties = { version = "0.1.5", default-features = false, features = ["general-category"] }
+rand = "0.9"
+jsonwebtoken = { version = "10", features = ["rust_crypto"] }
+uuid = { version = "1", features = ["v4"] }
+tokio = { version = "1", features = ["rt", "time", "sync", "macros"] }
+# Text of an attached PDF for `read_file` (docs/CEF_R5_CONTEXT.md, 2.4). It
+# reads untrusted files: `agent_rt::pdf` is the only caller and runs it in a
+# helper process of its own (`naru-pdf-text.exe`, inside a job object that
+# limits its memory), there on a thread of its own, inside `catch_unwind`,
+# within limits.
+pdf-extract = "0.12"
+# Text of an attached Word document (`docx_text`): only `[Content_Types].xml`
+# and `word/document.xml` of the package are read, within limits. Only the
+# deflate decoder of flate2 (miniz_oxide) is built; no other ZIP method.
+zip = { version = "9.8.1", default-features = false, features = ["deflate-flate2"] }
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+quick-xml = { version = "0.42.0", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+ring = "0.17"
+windows = { version = "0.62", features = [
+    "Foundation",
+    "Graphics",
+    "Graphics_Imaging",
+    "Media",
+    "Media_Ocr",
+    "Storage",
+    "Storage_Streams",
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_Audio",
+    "Win32_Networking_BackgroundIntelligentTransferService",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Cryptography",
+    "Win32_Security_Cryptography_Catalog",
+    "Win32_Security_Cryptography_Sip",
+    "Win32_Security_WinTrust",
+    "Win32_Storage_FileSystem",
+    "Win32_Storage_Xps",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_IO",
+    "Win32_System_JobObjects",
+    "Win32_System_Memory",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_System_WinRT",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# Keep unconfigured exFAT checkouts from duplicating incremental snapshots.
+# Set-NaruBuildStorage.ps1 enables them in checkout-local config on NTFS.
+[profile.dev]
+incremental = false
+
+[profile.test]
+incremental = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

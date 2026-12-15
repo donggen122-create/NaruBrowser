@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light dark;
+  --fg: #1d1f23;
+  --bg: #f7f7f5;
+  --card: #ffffff;
+  --user: #e8eefc;
+  --line: #c9ccd2;
+  --muted: #4a4f59;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #eceef2;
+    --bg: #15171b;
+    --card: #1f2227;
+    --user: #26334d;
+    --line: #3a3f48;
+    --muted: #b4b9c4;
+  }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 1rem/1.65 system-ui, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+#status {
+  color: var(--muted);
+}
+#status.error {
+  color: var(--fg);
+  border: 2px solid var(--fg);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+#messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+#messages li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+#messages li.user {
+  background: var(--user);
+}
+.role {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+.text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

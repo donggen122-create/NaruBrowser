@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://naru-api.localhost; form-action 'none'; base-uri 'none'">
+  <title>나루 금고</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="ui-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="vault.css">
+  <script src="naru-api.js" defer></script>
+  <script src="ui-icons.js" defer></script>
+  <script src="ui-menu.js" defer></script>
+  <script src="settings-catalog.js" defer></script>
+  <script src="settings-ui.js" defer></script>
+  <script src="vault_portability_validators.js" defer></script>
+  <script src="vault_portability.js" defer></script>
+  <script src="vault.js" defer></script>
+  <script src="appearance.js"></script>
+</head>
+<body class="vault-page ui-scope">
+  <div id="vault-settings" hidden></div>
+  <div class="vault-shell" id="vault-management" hidden>
+    <aside class="vault-rail" aria-label="금고 탐색">
+      <div class="vault-rail-group">
+        <p class="vault-rail-heading">나루 금고</p>
+        <nav class="vault-rail-nav" id="vault-rail-sections" aria-label="금고 섹션">
+          <a class="ui-row is-selected" href="#vault-items-section" data-vault-view="passwords" data-vault-requires-unlock="true" aria-current="location"><span class="ui-row-label">비밀번호 · 로그인</span></a>
+          <a class="ui-row" href="#vault-passkeys-container" data-vault-view="passkeys" data-vault-requires-unlock="true"><span class="ui-row-label">패스키</span></a>
+          <a class="ui-row" href="#vault-payment-policy-container" data-vault-view="cards" data-vault-requires-unlock="true"><span class="ui-row-label">결제 · 주소</span></a>
+          <a class="ui-row" href="#vault-sync-container" data-vault-view="sync" data-vault-requires-unlock="true"><span class="ui-row-label">기기 동기화</span></a>
+          <a class="ui-row" href="#vault-backup-section" data-vault-view="backup" data-vault-requires-unlock="true"><span class="ui-row-label">백업 · 가져오기</span></a>
+          <a class="ui-row" href="#vault-lock-bar" data-vault-view="security"><span class="ui-row-label">잠금 · 보안</span></a>
+        </nav>
+      </div>
+      <div class="vault-rail-group vault-rail-foot">
+        <p class="vault-rail-heading">다른 관리 화면</p>
+        <nav class="vault-rail-nav" id="vault-rail-links" aria-label="다른 관리 화면">
+          <a class="ui-row" href="settings.html#devices"><span class="ui-row-label">기기 · 도구 설정</span></a>
+          <a class="ui-row" href="settings.html#access"><span class="ui-row-label">접근 권한</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="vault-main">
+      <header class="vault-header">
+        <div class="vault-header-row">
+          <div class="vault-header-title">
+            <h1>나루 금고</h1>
+            <span class="vault-lock-badge" id="vault-lock-badge">금고 상태 확인 중</span>
+          </div>
+          <div class="vault-lock-actions">
+            <button class="ui-button ui-button--solid" type="button" id="vault-enroll-lock" hidden>금고 암호 설정</button>
+            <button class="ui-button ui-button--outline" type="button" id="vault-lock-now" hidden>지금 잠그기</button>
+          </div>
+        </div>
+        <p class="vault-lock-detail" id="vault-lock-detail">저장한 비밀번호와 결제 정보는 내 PC에 암호화되어 보관됩니다.</p>
+      </header>
+
+      <section class="vault-lock-gate" id="vault-lock-gate" aria-labelledby="vault-lock-gate-heading" hidden>
+        <h2 id="vault-lock-gate-heading">금고가 잠겨 있습니다</h2>
+        <p class="vault-lock-detail" id="vault-lock-gate-detail">금고 암호 또는 복구 키로 열 수 있습니다.</p>
+        <div class="vault-lock-gate-primary">
+          <button class="ui-button ui-button--solid" type="button" id="vault-unlock-windows-hello" hidden>Windows Hello로 열기</button>
+          <button class="ui-button ui-button--outline" type="button" id="vault-unlock-password">금고 암호로 열기</button>
+        </div>
+        <details class="ui-disclosure vault-lock-more" id="vault-lock-recovery-disclosure">
+          <summary>암호를 잊으셨나요?</summary>
+          <div class="ui-disclosure-body vault-lock-actions">
+            <button class="ui-button ui-button--outline" type="button" id="vault-unlock-recovery">복구 키로 열기</button>
+            <button class="ui-button ui-button--outline" type="button" id="vault-reset-password">복구 키로 금고 암호 바꾸기</button>
+          </div>
+        </details>
+      </section>
+
+      <p class="vault-status" id="vault-status" role="status" aria-live="polite"></p>
+
+      <section class="vault-portability" id="vault-portability-section" aria-labelledby="vault-portability-heading" hidden>
+        <h2 id="vault-portability-heading" class="ui-sr-only">금고 상태 및 보조 도구</h2>
+        <p class="vault-status" id="vault-portability-status" role="status" aria-live="polite"></p>
+        <div id="vault-portability-controls" class="vault-sheet-stack"></div>
+      </section>
+
+      <!-- 1. 비밀번호 · 로그인 (기본 첫 화면) -->
+      <section class="vault-view" id="vault-view-passwords" data-vault-view="passwords" aria-labelledby="vault-items-heading">
+        <div class="vault-toolbar">
+          <input class="ui-input vault-search-input" id="vault-search" type="search" autocomplete="off" spellcheck="false" placeholder="저장된 항목 검색..." aria-label="저장된 항목 검색">
+        </div>
+
+        <details class="ui-disclosure vault-add-disclosure" id="vault-add-disclosure">
+          <summary>+ 새 항목 추가</summary>
+          <div class="ui-disclosure-body">
+            <form class="vault-add" id="vault-add">
+              <label class="vault-card-title" for="vault-name">항목 추가</label>
+              <div class="vault-add-controls">
+                <input class="ui-input" id="vault-name" maxlength="160" autocomplete="off" spellcheck="false" placeholder="항목 이름 (예: github.com · API 토큰)" required>
+                <button class="ui-button ui-button--solid" type="submit">항목 추가</button>
+                <button class="ui-button ui-button--outline" type="submit" id="vault-generate">20자 비밀번호 만들어 저장</button>
+                <button class="ui-button ui-button--outline" type="submit" id="vault-add-totp">일회용 인증 코드 추가</button>
+              </div>
+            </form>
+          </div>
+        </details>
+
+        <div class="vault-sheet-card" id="vault-items-section">
+          <div class="vault-section-head">
+            <h2 id="vault-items-heading">비밀번호 · 로그인</h2>
+            <button class="ui-button ui-button--outline ui-button--sm" type="button" id="vault-retry" hidden>목록 다시 불러오기</button>
+          </div>
+          <div class="vault-empty-card" id="vault-empty" hidden>
+            <p class="vault-empty-title">아직 저장한 항목이 없습니다.</p>
+            <p class="vault-lock-detail">위 '+ 새 항목 추가'에서 비밀번호나 2단계 인증 코드를 저장하거나, 백업 · 가져오기에서 기존 비밀번호를 가져올 수 있습니다.</p>
+          </div>
+          <p class="vault-empty" id="vault-search-empty" hidden>검색 조건에 맞는 항목이 없습니다.</p>
+          <ul id="vault-items" class="vault-items"></ul>
+        </div>
+
+        <details class="ui-disclosure vault-passwords-tools" id="vault-passwords-tools">
+          <summary>고급 · 사이트 연결 · 비밀번호 안전 점검 · 단어 조합 암호구</summary>
+          <div class="ui-disclosure-body">
+            <div id="vault-passphrase-tools" class="vault-tool-block"></div>
+            <div id="vault-health-tools" class="vault-tool-block"></div>
+            <div id="vault-health-container" class="vault-sheet-slot"></div>
+            <div id="vault-origins-tools" class="vault-tool-block"></div>
+            <div id="vault-origins-container" class="vault-sheet-slot"></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2. 패스키 -->
+      <section class="vault-view" id="vault-view-passkeys" data-vault-view="passkeys" aria-label="패스키" hidden>
+        <div id="vault-passkeys-container" class="vault-sheet-slot"></div>
+      </section>
+
+      <!-- 3. 결제 · 주소 -->
+      <section class="vault-view" id="vault-view-cards" data-vault-view="cards" aria-label="결제 카드와 주소·연락처" hidden>
+        <div id="vault-payment-policy-container" class="vault-sheet-slot"></div>
+        <div id="vault-identity-container" class="vault-sheet-slot"></div>
+      </section>
+
+      <!-- 4. 기기 동기화 -->
+      <section class="vault-view" id="vault-view-sync" data-vault-view="sync" aria-label="기기 동기화" hidden>
+        <div id="vault-sync-container" class="vault-sheet-slot"></div>
+      </section>
+
+      <!-- 5. 백업 · 가져오기 -->
+      <section class="vault-view" id="vault-view-backup" data-vault-view="backup" aria-labelledby="vault-backup-heading" hidden>
+        <div class="vault-backup vault-sheet-card" id="vault-backup-section">
+          <h2 id="vault-backup-heading">백업 및 가져오기</h2>
+          <p class="vault-lock-detail">암호화된 나루 백업 파일로 저장된 항목을 안전하게 내보내거나 복원합니다.</p>
+          <div class="vault-backup-actions">
+            <button class="ui-button ui-button--outline" type="button" id="vault-export" disabled>암호화 백업 저장</button>
+            <button class="ui-button ui-button--outline" type="button" id="vault-restore">나루 백업 복원</button>
+          </div>
+          <div class="vault-backup-review" id="vault-backup-review" aria-labelledby="vault-backup-review-title" hidden>
+            <h3 id="vault-backup-review-title"></h3>
+            <p id="vault-backup-review-detail"></p>
+            <div class="vault-backup-actions">
+              <button class="ui-button ui-button--solid" type="button" id="vault-backup-confirm"></button>
+              <button class="ui-button ui-button--outline" type="button" id="vault-backup-cancel">취소</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="vault-sheet-card" id="vault-import-section">
+          <div id="vault-import-tools" class="vault-tool-block"></div>
+          <div id="vault-import-preview-container" class="vault-sheet-slot"></div>
+        </div>
+
+        <details class="ui-disclosure" id="vault-backup-inspect-disclosure">
+          <summary>고급 · 백업 파일 정보 미리 확인</summary>
+          <div class="ui-disclosure-body">
+            <div id="vault-backup-inspect-tools" class="vault-tool-block"></div>
+            <div id="vault-backup-header-container" class="vault-sheet-slot"></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 6. 잠금 · 보안 설정 -->
+      <section class="vault-view" id="vault-view-security" data-vault-view="security" aria-labelledby="vault-security-heading" hidden>
+        <div class="vault-sheet-card vault-lock-bar" id="vault-lock-bar">
+          <div class="vault-lock-bar-header">
+            <div class="vault-lock-title-group">
+              <h2 id="vault-security-heading">금고 잠금 설정</h2>
+            </div>
+          </div>
+          <p class="vault-lock-detail">일정 시간 사용하지 않거나 Windows 화면을 잠그면 금고가 자동으로 잠깁니다.</p>
+          <div id="vault-security-tools" class="vault-tool-block"></div>
+        </div>
+        <div id="vault-hello-container" class="vault-sheet-slot"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

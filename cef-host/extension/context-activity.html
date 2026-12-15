@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>상황 인식 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="ui-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="cloud-sync.css">
+  <link rel="stylesheet" href="context-activity.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+  <div id="activity-settings-root" hidden></div>
+  <main id="activity-management" class="sync-page" hidden>
+    <header class="sync-header">
+      <a class="sync-back" href="settings.html#devices">설정으로 돌아가기</a>
+      <h1>상황 인식</h1>
+      <p>허용한 사이트와 Windows 앱이 활성화된 횟수를 날짜별로 집계합니다. 허용 목록과 집계는 이 기기의 나루 프로필에 저장됩니다.</p>
+    </header>
+
+    <section class="sync-card" aria-labelledby="activity-collection-title">
+      <h2 id="activity-collection-title">수집 상태</h2>
+      <p id="activity-status" class="sync-status" role="status">수집 상태를 불러오는 중…</p>
+      <div class="sync-actions">
+        <button id="activity-toggle" class="sync-button sync-primary" type="button" disabled>수집 시작</button>
+        <button id="activity-retry" class="sync-button" type="button" hidden>수집 다시 시도</button>
+      </div>
+      <p id="activity-collection-message" class="sync-status" role="status"></p>
+    </section>
+
+    <section class="sync-card" aria-labelledby="activity-settings-title">
+      <h2 id="activity-settings-title">허용할 사이트와 앱</h2>
+      <p class="sync-muted">전면에 있는 나루 창의 활성 탭과 도메인이 정확히 일치할 때 사이트를 집계합니다. Windows 앱은 약 5초마다 전면 창의 실행 파일 이름을 확인하므로 짧게 열린 앱은 빠질 수 있습니다. 웹 브라우저에서의 활동은 사이트 도메인으로 설정하세요.</p>
+      <p class="sync-muted">사이트와 앱은 각각 최대 32개까지 추가할 수 있습니다. 목록에서 항목을 빼고 저장하면 해당 항목의 기록도 삭제됩니다.</p>
+
+      <div id="activity-source-editor" class="activity-source-editor">
+        <form id="activity-domain-form" class="activity-editor">
+          <label for="activity-domain-input">사이트 도메인</label>
+          <div class="activity-input-row">
+            <input id="activity-domain-input" type="text" placeholder="example.com" maxlength="253" autocomplete="off" spellcheck="false" required disabled>
+            <button id="activity-add-domain" class="sync-button" type="submit" disabled>도메인 추가</button>
+            <button id="activity-cancel-domain" class="sync-button" type="button" hidden>편집 취소</button>
+          </div>
+        </form>
+        <ul id="activity-domains" class="activity-sources" aria-label="허용 도메인" hidden></ul>
+        <p id="activity-domains-empty" class="sync-muted" hidden>허용 목록에 사이트가 없습니다.</p>
+
+        <form id="activity-app-form" class="activity-editor">
+          <label for="activity-app-input">Windows 앱 실행 파일 이름</label>
+          <div class="activity-input-row">
+            <input id="activity-app-input" type="text" placeholder="notepad.exe" maxlength="255" autocomplete="off" spellcheck="false" required disabled>
+            <button id="activity-add-app" class="sync-button" type="submit" disabled>앱 추가</button>
+            <button id="activity-cancel-app" class="sync-button" type="button" hidden>편집 취소</button>
+          </div>
+        </form>
+        <ul id="activity-apps" class="activity-sources" aria-label="허용 앱" hidden></ul>
+        <p id="activity-apps-empty" class="sync-muted" hidden>허용 목록에 앱이 없습니다.</p>
+      </div>
+
+      <label for="activity-retention">기록 보관 기간</label>
+      <select id="activity-retention" disabled>
+        <option value="1">1일</option>
+        <option value="7">7일</option>
+        <option value="30">30일</option>
+      </select>
+      <div id="activity-editor-actions" class="activity-source-editor">
+        <div class="sync-actions">
+          <button id="activity-save" class="sync-button sync-primary" type="button" disabled>설정 저장</button>
+          <button id="activity-reset" class="sync-button" type="button" disabled>변경 취소</button>
+        </div>
+        <p id="activity-settings-message" class="sync-status" role="status"></p>
+      </div>
+    </section>
+
+    <section class="sync-card" aria-labelledby="activity-report-title">
+      <h2 id="activity-report-title">날짜별 활성화 횟수</h2>
+      <p class="sync-muted">날짜는 협정 세계시(UTC) 자정을 기준으로 나뉩니다. 기록을 삭제한 뒤에도 수집이 켜져 있으면 새로 활성화된 항목이 집계됩니다.</p>
+      <div class="sync-actions">
+        <button id="activity-refresh" class="sync-button" type="button" aria-controls="activity-summary">새로 고침</button>
+        <button id="activity-review" class="sync-button" type="button" disabled>AI와 활동 돌아보기…</button>
+      </div>
+      <p id="activity-summary-empty" class="sync-muted">집계를 불러오는 중…</p>
+      <table id="activity-summary" hidden>
+        <thead>
+          <tr><th scope="col">날짜 (UTC)</th><th scope="col">유형</th><th scope="col">이름</th><th scope="col">횟수</th></tr>
+        </thead>
+        <tbody id="activity-summary-rows"></tbody>
+      </table>
+      <div class="sync-actions" role="group" aria-label="집계 삭제">
+        <button id="activity-delete-today" class="sync-button" type="button" disabled>오늘 기록 삭제…</button>
+        <button id="activity-delete-7d" class="sync-button" type="button" disabled>최근 7일 기록 삭제…</button>
+        <button id="activity-delete-all" class="sync-button" type="button" disabled>모든 기록 삭제…</button>
+      </div>
+      <p id="activity-report-message" class="sync-status" role="status"></p>
+    </section>
+
+    <section class="sync-card" id="activity-ocr-digest-section" aria-labelledby="activity-ocr-digest-title">
+      <h2 id="activity-ocr-digest-title">로컬 OCR 및 활동 요약</h2>
+      <div id="activity-summary-mount"></div>
+    </section>
+
+    <dialog id="activity-review-dialog" class="activity-confirm" aria-labelledby="activity-review-title">
+      <h2 id="activity-review-title">AI와 활동 돌아보기</h2>
+      <p>날짜를 바꾸면 해당 기간의 일별 횟수와 출처별 합계로 초안을 다시 만듭니다. 대화에서 직접 보내면 선택한 모델에 전달됩니다.</p>
+      <div class="activity-review-dates">
+        <label>시작일 (UTC)<input id="activity-review-from" type="date" required></label>
+        <label>종료일 (UTC)<input id="activity-review-to" type="date" required></label>
+      </div>
+      <label for="activity-review-prompt">대화에 가져갈 질문</label>
+      <textarea id="activity-review-prompt" rows="9" spellcheck="false"></textarea>
+      <p id="activity-review-status" class="sync-status" role="status"></p>
+      <div class="sync-actions">
+        <button id="activity-review-cancel" class="sync-button" type="button">취소</button>
+        <button id="activity-review-open" class="sync-button sync-primary" type="button" disabled>대화에서 검토</button>
+      </div>
+    </dialog>
+  </main>
+  <dialog id="activity-confirm" class="activity-confirm" aria-labelledby="activity-confirm-title" aria-describedby="activity-confirm-detail">
+    <h2 id="activity-confirm-title"></h2>
+    <p id="activity-confirm-detail"></p>
+    <form class="sync-actions" method="dialog">
+      <button id="activity-confirm-cancel" class="sync-button" type="submit" value="cancel" autofocus>취소</button>
+      <button id="activity-confirm-accept" class="sync-button sync-danger" type="submit" value="accept"></button>
+    </form>
+  </dialog>
+  <script src="naru-api.js"></script>
+  <script src="ui-icons.js"></script>
+  <script src="ui-menu.js"></script>
+  <script src="settings-catalog.js"></script>
+  <script src="settings-ui.js"></script>
+  <script src="activity-draft.js"></script>
+  <script src="activity-review.js"></script>
+  <script src="activity_summary.js"></script>
+  <script src="context-activity.js"></script>
+</body>
+</html>

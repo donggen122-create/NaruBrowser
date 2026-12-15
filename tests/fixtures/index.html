@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>Naru QA · A</title>
+<style>body{font:18px system-ui;max-width:760px;margin:48px auto;padding:20px}li{margin:18px 0}output{display:block;padding:14px;background:#eee;white-space:pre-wrap}</style>
+</head><body><h1>Naru 로컬 QA · 페이지 A</h1>
+<p>이 폴더를 localhost HTTP 서버로 제공한 뒤 실행 앱에서 열어 수동 확인하세요. 이 페이지 자체는 합격 판정을 내리지 않습니다.</p>
+<output id="bridge"></output>
+<ol>
+<li><button id="title">제목 변경</button> — 탭 제목이 “Naru QA · 제목 변경됨”으로 갱신되는지 확인.</li>
+<li><a id="to-b" href="page-b.html">페이지 B로 이동</a> — 주소·제목, 뒤로/앞으로 동작 확인.</li>
+<li><a id="target-blank" href="page-b.html?popup=1" target="_blank" rel="noopener">target=_blank 새 탭 요청</a> — 새 탭 열기 또는 차단 정책 확인.</li>
+<li><button id="popup">window.open 새 창 요청</button> — 앱의 팝업 차단/새 탭 정책 확인.</li>
+<li><button id="push-state">history.pushState</button> <button id="fragment">fragment 이동</button> — 주소창과 뒤로/앞으로 버튼 동기화 확인.</li>
+<li><a id="unsafe-file" href="file:///C:/naru-qa-blocked-file-do-not-create.html">file: 이동 차단 확인</a> — 로컬 파일 URL로 전환되지 않아야 함.</li>
+<li><a id="unsafe-custom" href="naru-qa-blocked:probe">외부 사용자 지정 스킴 차단 확인</a> — 외부 앱 실행 요청이 없어야 함.</li>
+<li>주소창에 <code>javascript:alert(1)</code> 또는 <code>data:text/html,blocked</code> 입력 — 페이지 실행·탐색 거부 확인.</li>
+</ol>
+<p>기대: 일반 페이지에는 <code>window.ipc</code>가 없어야 합니다. 값이 존재하면 실패로 기록하고 원인을 조사하세요. 차단 여부는 실행 앱에서 관찰해야 합니다.</p>
+<script>
+document.getElementById('bridge').textContent = `URL: ${location.href}\nwindow.ipc: ${typeof window.ipc}\n기대값: undefined (콘텐츠 IPC 미노출)`;
+document.getElementById('title').onclick = () => { document.title = 'Naru QA · 제목 변경됨'; };
+document.getElementById('popup').onclick = () => { window.open('page-b.html?popup=script', '_blank', 'noopener'); };
+document.getElementById('push-state').onclick = () => { history.pushState({ qa: true }, '', 'index.html?spa=1'); };
+document.getElementById('fragment').onclick = () => { location.hash = 'qa-fragment'; };
+</script></body></html>

@@ -1,0 +1,3 @@
+body { min-width: 300px; margin: 24px; color: #183323; background: #edf9ed; font: 16px/24px "Geist", system-ui, sans-serif; }
+h1 { font-size: 20px; line-height: 28px; text-wrap: balance; }
+p { overflow-wrap: anywhere; text-wrap: pretty; }

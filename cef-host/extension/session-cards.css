@@ -1,0 +1,87 @@
+/* The full-access dialog and the waiting cards of the composer (v1 agent runtime). The cards are drawn inside
+   the composer box with the parts of ui.css: title, request line, choice rows, key hints
+   (docs/CEF_UI_OVERHAUL.md 6.5). Tokens only (tests/cef-shell/ui-style.test.cjs).
+   The "접근 권한" section of the settings page is styled in settings.css; its dialog is drawn here. */
+
+/* "전체 접근을 켤까요?": a layer over the page. It stands outside the composer box (the box is a size container). */
+.perm-dialog-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--space-4); background: var(--scrim); }
+.perm-dialog {
+  display: flex; flex-direction: column; gap: var(--space-3); width: min(380px, 100%); padding: var(--space-5);
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--glass-surface-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass); font-family: var(--font);
+  transform-origin: center; animation: card-pop-in var(--dur-spring) var(--ease-spring);
+}
+@keyframes card-pop-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+.perm-dialog-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-strong); line-height: var(--lh-tight); letter-spacing: var(--track-heading); }
+.perm-dialog-text { margin: 0; color: var(--muted); font-size: var(--text-sm); word-break: keep-all; overflow-wrap: break-word; }
+.perm-dialog .perm-danger { border-radius: var(--radius-full); background: var(--danger); color: var(--surface); transition: filter var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press); }
+.perm-dialog .perm-danger:hover:not(:disabled) { background: var(--danger); filter: brightness(1.08); }
+.perm-dialog .perm-danger:active:not(:disabled) { transform: scale(0.97); }
+
+/* ---- cards in the composer box: the approval in the place of the input, the question and the confirmation above it ---- */
+.suspension-cards { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.suspension-slot, .suspension-card { min-width: 0; }
+/* A card that is taller than the window allows scrolls in its place: the input and the tool row stay on the screen. */
+.suspension-slot { max-height: 60vh; overflow-y: auto; }
+/* The approval card holds the focus itself (arrow keys choose a row): its ring is drawn on the row Enter takes. */
+.suspension-card:focus, .suspension-card:focus-visible { outline: none; }
+.suspension-card:focus-visible .ui-choice[aria-checked="true"] { outline: 2px solid var(--focus); outline-offset: -2px; }
+.suspension-card .ui-card-title { overflow-wrap: anywhere; }
+.suspension-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.suspension-head .ui-caption { margin: 0; }
+.suspension-hint, .suspension-note { margin: 0; color: var(--muted); font-size: var(--text-xs); line-height: var(--lh); word-break: keep-all; overflow-wrap: break-word; }
+.suspension-note { padding: 0 var(--space-2) var(--space-1); }
+.suspension-error { margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--danger-border); border-radius: var(--radius-md); background: var(--danger-bg); color: var(--danger); font-size: var(--text-sm); white-space: pre-line; word-break: keep-all; overflow-wrap: break-word; }
+/* What is asked: the action stays whole, the target gives way. */
+.ui-request-action { flex: none; }
+/* The arguments of a tool request: about eight lines, then they scroll inside. */
+.ui-request-args { margin: 0; max-height: calc(8 * var(--lh) * var(--text-xs)); overflow: auto; padding: var(--space-2); border-radius: var(--radius-sm); background: var(--canvas); color: var(--muted); font: var(--text-xs)/var(--lh) var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-request-args-note { margin: calc(-1 * var(--space-2)) 0 0; color: var(--faint); font-size: var(--text-xs); }
+/* A key hint on a row that is lit keeps its own ground. */
+.ui-choice:hover .ui-kbd, .ui-choice[aria-checked="true"] .ui-kbd { background: var(--surface); }
+
+/* final confirmation: what will be done, a picture of it, and the hint that a reply is not a confirmation */
+.confirm-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.confirm-artifact { min-width: 0; margin: 0; }
+.confirm-shot { display: block; max-width: 100%; max-height: 132px; object-fit: contain; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--sunken); }
+.confirm-caption { margin: var(--space-1) 0 0; color: var(--faint); font-size: var(--text-xs); }
+.confirm-json {
+  max-height: 160px; padding: var(--space-2) var(--space-3); overflow: auto; border-radius: var(--radius-md); background: var(--sunken);
+  font-family: var(--font-mono); font-size: var(--text-xs); line-height: var(--lh); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
+.confirm-draft { display: grid; gap: var(--space-2); }
+.confirm-draft-kind { margin: 0; color: var(--faint); font-size: var(--text-xs); }
+.confirm-fields { display: grid; gap: var(--space-1); margin: 0; }
+.confirm-field { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
+.confirm-field-label { margin: 0; color: var(--faint); font-size: var(--text-xs); }
+.confirm-field-value { margin: 0; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.confirm-field.is-long .confirm-field-value { max-height: 160px; overflow: auto; }
+.confirm-raw summary { cursor: pointer; color: var(--faint); font-size: var(--text-xs); transition: color var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press); }
+.confirm-raw summary:hover { color: var(--ink); }
+.confirm-raw summary:active { transform: scale(0.99); }
+.confirm-raw .confirm-json { margin: var(--space-1) 0 0; }
+
+/* question: one at a time, its place among the questions at the right */
+.q-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); min-width: 0; }
+.q-head .ui-question-head { margin: 0; overflow-wrap: anywhere; }
+.q-counter { flex: none; padding-inline-end: var(--space-3); color: var(--faint); font-size: var(--text-xs); }
+.q-options { max-height: 220px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.q-item { display: flex; min-width: 0; }
+/* The description of a choice waits behind this mark (a tooltip). On a lit row it stays readable. */
+.q-info { color: var(--muted); cursor: help; }
+
+@media (prefers-reduced-motion: reduce) {
+  .perm-dialog { animation: none; }
+  .perm-dialog .perm-danger, .confirm-raw summary { transition: none; }
+  .perm-dialog .perm-danger:active, .confirm-raw summary:active { transform: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .perm-dialog { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-2); }
+}
+
+@media (prefers-contrast: more) {
+  .perm-dialog, .suspension-error, .confirm-shot { border-width: var(--focus-ring-width); }
+}

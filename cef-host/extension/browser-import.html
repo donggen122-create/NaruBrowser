@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>다른 브라우저에서 가져오기 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="cloud-sync.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+  <main class="sync-page">
+    <header class="sync-header">
+      <a class="sync-back" href="settings.html#browser-data">브라우저 데이터 설정으로 돌아가기</a>
+      <h1>다른 브라우저에서 가져오기</h1>
+      <p>이 PC의 브라우저 프로필을 선택해 북마크와 방문 기록을 나루에 추가합니다.</p>
+    </header>
+    <section class="sync-card" aria-labelledby="source-heading">
+      <h2 id="source-heading">원본 프로필</h2>
+      <button id="scan" class="sync-button" type="button">이 PC에서 프로필 찾기</button>
+      <label id="profile-field" hidden>브라우저와 프로필 <select id="profile"></select></label>
+      <div id="kinds" class="sync-remember" hidden>
+        <label class="sync-check"><input type="checkbox" id="want-bookmarks">북마크</label>
+        <label id="backup-field" hidden>북마크 백업 <select id="backup"></select></label>
+        <label class="sync-check"><input type="checkbox" id="want-history">방문 기록</label>
+        <label class="sync-check"><input type="checkbox" id="want-permissions">사이트 권한 (알림·카메라·마이크·위치·클립보드)</label>
+        <button id="prepare" type="button" class="sync-button">선택한 자료 미리보기</button>
+      </div>
+    </section>
+    <p id="status" class="sync-status" role="status" aria-live="polite"></p>
+    <p id="encrypted-notice" class="sync-status" role="status" hidden></p>
+    <section id="review" class="sync-card" aria-labelledby="review-title" hidden>
+      <h2 id="review-title">가져올 자료 확인</h2>
+      <p id="review-source"></p>
+      <div id="review-bookmarks" hidden>
+        <h3 class="sync-subtitle">북마크</h3>
+        <p id="summary-bookmarks"></p>
+        <p id="selected-bookmarks" class="sync-muted"></p>
+        <details><summary>북마크·빈 폴더 선택</summary><div id="list-bookmarks"></div></details>
+      </div>
+      <div id="review-history" hidden>
+        <h3 class="sync-subtitle">방문 기록</h3>
+        <p id="summary-history"></p>
+        <p class="sync-muted">미리보기에는 원래 방문 시각이 표시됩니다. 나루 기록에는 가져온 시각으로 추가됩니다.</p>
+        <p id="selected-history" class="sync-muted"></p>
+        <details><summary>방문 주소 선택</summary><div id="list-history"></div></details>
+      </div>
+      <div id="review-permissions" hidden>
+        <h3 class="sync-subtitle">사이트 권한</h3>
+        <p id="summary-permissions"></p>
+        <p id="selected-permissions" class="sync-muted"></p>
+        <details><summary>사이트 권한 선택</summary><div id="list-permissions"></div></details>
+      </div>
+      <template id="item-picker">
+        <div class="sync-remember">
+          <label><span data-search-label></span><input type="search" autocomplete="off" data-search></label>
+          <div class="sync-actions">
+            <button type="button" class="sync-button" data-select>검색 결과 모두 선택</button>
+            <button type="button" class="sync-button" data-deselect>검색 결과 선택 해제</button>
+          </div>
+          <p class="sync-muted" data-range></p>
+          <ul class="sync-outbox-list"></ul>
+          <div class="sync-actions" data-nav>
+            <button type="button" class="sync-button" data-prev>이전</button>
+            <button type="button" class="sync-button" data-next>다음</button>
+          </div>
+        </div>
+      </template>
+      <div class="sync-actions">
+        <button id="apply" class="sync-button sync-primary" type="button">확인하고 가져오기</button>
+        <button id="discard" class="sync-button" type="button">미리보기 닫기</button>
+        <button id="stop" class="sync-button" type="button" hidden>방문 기록 가져오기 중지</button>
+      </div>
+      <p id="result-bookmarks" role="status"></p>
+      <p id="result-history" role="status"></p>
+      <p id="result-permissions" role="status"></p>
+    </section>
+    <div class="sync-actions">
+      <a class="sync-back" href="bookmark-transfer.html">북마크 파일·폴더 선택</a>
+      <a class="sync-back" href="history-visits.html">방문 기록 개별 선택</a>
+    </div>
+  </main>
+  <script src="naru-api.js"></script>
+  <script src="safari-bookmark-plist.js"></script>
+  <script src="bookmark-transfer.js"></script>
+  <script src="history-transfer.js"></script>
+  <script src="browser-import-actions.js"></script>
+  <script src="browser-import.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+Naru's naru-static-multilingual.nrm is derived from the Sentence Transformers
+model sentence-transformers/static-similarity-mrl-multilingual-v1, distributed
+under the Apache License, Version 2.0. The full license is in LICENSE.
+
+Upstream model card and files:
+https://huggingface.co/sentence-transformers/static-similarity-mrl-multilingual-v1/tree/b68f4122911bcffcd6e1f695f2d99cd6788972d8
+
+Naru retains the first 128 of the original 1,024 dimensions and applies
+symmetric, per-row signed 8-bit quantization. The asset stores the upstream
+WordPiece vocabulary in token-ID order with its corresponding quantized rows.
+The five upstream added special tokens refer to IDs already in that vocabulary.
+
+To reproduce the asset, download 0_StaticEmbedding/model.safetensors and
+0_StaticEmbedding/tokenizer.json from the revision above. From the repository
+root run the following with Python 3.11 or later:
+
+    python scripts/memory-model/convert_static_model.py <model.safetensors> <tokenizer.json>
+
+The converter verifies these SHA-256 hashes:
+
+    8245ab78ee71dded845a82d2270fcb9e785b29dad0e1619f69d5390c47d9ba00  model.safetensors
+    11aaf894a4ccf3d95e8830e27c0f8152791fbbff2b988e29a265580b86edd216  tokenizer.json
+    f087ad82eac86c9e1a18c274aa6a72e741b3525002433f06bebd14b711620843  naru-static-multilingual.nrm

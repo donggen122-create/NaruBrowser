@@ -1,0 +1,48 @@
+.terminal-page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 40px 24px;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.terminal-page h1 {
+  margin: 16px 0 6px;
+  font-size: var(--settings-title-size);
+  line-height: var(--lh-tight);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
+}
+
+.terminal-description {
+  margin: 0 0 24px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.terminal-controls {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.terminal-controls .ui-input {
+  width: 100%;
+}
+
+.terminal-status {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (prefers-contrast: more) {
+  .terminal-controls {
+    border-width: var(--focus-ring-width);
+  }
+}

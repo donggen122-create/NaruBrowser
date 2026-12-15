@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>북마크 가져오기·내보내기 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="cloud-sync.css">
+  <link rel="stylesheet" href="bookmark-transfer.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+  <main class="sync-page">
+    <header class="sync-header">
+      <a class="sync-back" href="settings.html">설정으로 돌아가기</a>
+      <h1>북마크 가져오기·내보내기</h1>
+      <p>다른 브라우저에서 내보낸 북마크 파일을 직접 선택해 나루로 옮기거나, 나루 북마크를 표준 HTML 파일로 저장합니다. 선택한 파일은 이 기기에서만 읽으며 어디에도 전송하지 않습니다.</p>
+    </header>
+
+    <section class="sync-card" aria-labelledby="import-title">
+      <h2 id="import-title">파일에서 가져오기</h2>
+      <label>
+        북마크 파일 선택
+        <input id="bt-file" type="file" accept=".html,.htm,.json,.jsonlz4,.plist,text/html,application/json,*/*" aria-describedby="bt-file-help">
+      </label>
+      <p id="bt-file-help" class="sync-muted">북마크 HTML 파일, Chrome·Edge·Chromium의 'Bookmarks' 파일, Firefox 백업(.json, .jsonlz4), Safari의 'Bookmarks.plist'를 가져올 수 있습니다. Safari 파일은 Mac의 <code>~/Library/Safari/Bookmarks.plist</code>를 복사해 선택하세요. 최대 5MB까지 읽습니다. 파일을 선택하기 전에는 아무것도 읽지 않습니다.</p>
+
+      <div class="bt-profile" role="group" aria-labelledby="bt-profile-title">
+        <h3 id="bt-profile-title" class="bt-profile-title">Chrome·Edge·Chromium·Firefox 프로필 폴더에서 가져오기</h3>
+        <p id="bt-profile-help" class="sync-muted">이 PC에서는 Chrome(Beta·Dev·Canary 포함)·Edge·Chromium의 기본 설치 위치와 Firefox 프로필을 검색합니다. 복사해 둔 프로필은 폴더를 직접 고르세요. Chrome·Edge·Chromium에서는 Bookmarks 파일을, Firefox에서는 bookmarkbackups 폴더 안의 날짜별 백업을 고를 수 있습니다.</p>
+        <div class="sync-actions">
+          <button id="bt-installed-find" class="sync-button" type="button">이 PC의 브라우저에서 찾기</button>
+          <button id="bt-profile-find" data-role="bt-profile-find" class="sync-button" type="button" aria-describedby="bt-profile-help">프로필 폴더에서 찾기</button>
+        </div>
+        <label for="bt-profile-list">
+          프로필 또는 백업 날짜
+          <select id="bt-profile-list" data-role="bt-profile-list" disabled></select>
+        </label>
+        <div class="sync-actions">
+          <button id="bt-profile-preview" data-role="bt-profile-preview" class="sync-button" type="button" disabled>선택한 프로필 미리보기</button>
+        </div>
+      </div>
+
+      <div id="bt-preview" class="sync-card bt-preview" hidden aria-labelledby="bt-preview-title">
+        <h3 id="bt-preview-title">가져오기 미리보기</h3>
+        <p id="bt-summary"></p>
+        <p id="bt-notice" class="sync-muted"></p>
+        <label for="bt-dest">
+          가져올 위치
+          <select id="bt-dest" disabled></select>
+        </label>
+        <label>
+          새 폴더 이름
+          <input id="bt-name" type="text" maxlength="100" autocomplete="off">
+        </label>
+        <label class="bt-check">
+          <input id="bt-skip-existing" type="checkbox" checked aria-describedby="bt-skip-help">
+          중복 주소는 건너뛰기
+        </label>
+        <label>중복을 확인할 범위
+          <select id="bt-duplicate-scope">
+            <option value="profile">프로필 전체</option>
+            <option value="destination">선택한 폴더와 하위 폴더</option>
+          </select>
+        </label>
+        <p id="bt-skip-help" class="sync-muted">폴더 범위를 선택하면 가져올 파일 안에서 여러 폴더에 반복된 주소도 한 번만 가져옵니다.</p>
+        <label class="bt-check">
+          <input id="bt-pick-source" type="checkbox" aria-describedby="bt-source-help">
+          가져올 원본 폴더 직접 선택
+        </label>
+        <p id="bt-source-help" class="sync-muted">기본은 모든 폴더와 북마크를 가져옵니다. 켜면 원본의 최상위 폴더를 골라 선택한 것만 미리보기·개수·가져오기에 포함합니다. 북마크바·즐겨찾기 같은 기본 폴더가 있는 파일은 그 안의 폴더를 고를 수 있으며 기본 폴더 구조가 유지됩니다. 항목이 많으면 여러 쪽으로 나뉘며 선택은 쪽을 넘겨도 유지됩니다.</p>
+        <fieldset id="bt-source-box" class="bt-source" hidden>
+          <legend>가져올 원본 폴더</legend>
+          <p id="bt-source-count" class="sync-muted"></p>
+          <div class="sync-actions">
+            <button id="bt-source-all" class="sync-button" type="button" disabled>모두 선택</button>
+            <button id="bt-source-none" class="sync-button" type="button" disabled>모두 해제</button>
+          </div>
+          <ol id="bt-source-list" class="bt-list" aria-label="원본 폴더 선택"></ol>
+          <div class="sync-actions bt-source-pager">
+            <button id="bt-source-prev" class="sync-button" type="button" disabled>이전 쪽</button>
+            <button id="bt-source-next" class="sync-button" type="button" disabled>다음 쪽</button>
+            <span id="bt-source-page" class="sync-muted" aria-live="polite"></span>
+          </div>
+        </fieldset>
+        <ul id="bt-rows" class="bt-list" aria-label="가져올 폴더"></ul>
+        <div id="bt-skipped" hidden>
+          <h4>가져오지 않는 항목</h4>
+          <ul id="bt-skipped-list" class="bt-list"></ul>
+        </div>
+        <div class="sync-actions">
+          <button id="bt-confirm" class="sync-button sync-primary" type="button" disabled>가져오기</button>
+          <button id="bt-cancel" class="sync-button" type="button" disabled>취소</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sync-card" aria-labelledby="export-title">
+      <h2 id="export-title">북마크 내보내기와 폴더 열기</h2>
+      <p class="sync-muted">나루의 북마크와 폴더 구조를 표준 북마크 HTML 파일로 만듭니다. HTTP/HTTPS 주소가 있는 북마크를 포함합니다.</p>
+      <label for="bt-export-scope">
+        북마크 범위
+        <select id="bt-export-scope" data-role="bt-export-scope" aria-describedby="bt-export-scope-help">
+          <option value="all" selected>전체 북마크</option>
+          <option value="folder">폴더 하나</option>
+        </select>
+      </label>
+      <p id="bt-export-scope-help" class="sync-muted">폴더를 고르면 하위 폴더까지 HTML로 내보내거나, 바로 안에 있는 북마크를 골라 새 창에서 열 수 있습니다.</p>
+      <label for="bt-export-folder">
+        사용할 폴더
+        <select id="bt-export-folder" data-role="bt-export-folder" disabled></select>
+      </label>
+      <div class="sync-actions">
+        <button id="bt-export" class="sync-button sync-primary" type="button">북마크 내보내기</button>
+        <button id="bt-folder-tabs" class="sync-button" type="button" disabled>새 창에서 열 탭 선택</button>
+      </div>
+      <fieldset class="bt-source" id="bt-window-panel" hidden>
+        <legend>새 창에서 열 북마크</legend>
+        <div class="sync-actions">
+          <button id="bt-window-all" class="sync-button" type="button">전체 선택</button>
+          <button id="bt-window-none" class="sync-button" type="button">선택 해제</button>
+        </div>
+        <ul id="bt-window-list" class="bt-list"></ul>
+        <button id="bt-window-more" class="sync-button" type="button" hidden>더 보기</button>
+        <div class="sync-actions">
+          <button id="bt-window-open" class="sync-button sync-primary" type="button" disabled>새 창에서 열기</button>
+          <button id="bt-window-cancel" class="sync-button" type="button">취소</button>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="sync-card" aria-labelledby="bt-tabs-title">
+      <h2 id="bt-tabs-title">이 창의 탭을 폴더로 저장</h2>
+      <p id="bt-tabs-help" class="sync-muted">현재 창의 일반 웹 탭을 탭 순서대로 모읍니다. 저장할 탭과 폴더 이름을 먼저 확인하세요.</p>
+      <div class="sync-actions">
+        <button id="bt-tabs-load" data-role="bt-tabs-load" class="sync-button" type="button" aria-describedby="bt-tabs-help">이 창의 탭 확인</button>
+      </div>
+      <div id="bt-tabs-panel" data-role="bt-tabs-panel" class="sync-card bt-preview" hidden role="group" aria-labelledby="bt-tabs-panel-title">
+        <h3 id="bt-tabs-panel-title">저장할 탭 확인</h3>
+        <p id="bt-tabs-summary" data-role="bt-tabs-summary"></p>
+        <p id="bt-tabs-notice" class="sync-muted"></p>
+        <label for="bt-tabs-dest">
+          저장할 위치
+          <select id="bt-tabs-dest" data-role="bt-tabs-dest" disabled></select>
+        </label>
+        <label>
+          새 폴더 이름
+          <input id="bt-tabs-name" data-role="bt-tabs-name" type="text" maxlength="100" autocomplete="off">
+        </label>
+        <ol id="bt-tabs-rows" class="bt-list" aria-label="저장할 탭"></ol>
+        <div class="sync-actions">
+          <button id="bt-tabs-confirm" data-role="bt-tabs-confirm" class="sync-button sync-primary" type="button" disabled>폴더로 저장</button>
+          <button id="bt-tabs-cancel" data-role="bt-tabs-cancel" class="sync-button" type="button" disabled>취소</button>
+        </div>
+      </div>
+    </section>
+
+    <p id="bt-status" class="sync-status" role="status" aria-live="polite"></p>
+  </main>
+  <script src="naru-api.js"></script>
+  <script src="safari-bookmark-plist.js"></script>
+  <script src="bookmark-transfer.js"></script>
+</body>
+</html>

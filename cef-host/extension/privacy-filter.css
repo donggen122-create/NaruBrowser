@@ -1,0 +1,11 @@
+.pf-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.pf-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.pf-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.pf-list li span { overflow-wrap: anywhere; }
+.pf-empty { color: var(--muted); }
+.pf-search { display: grid; gap: 6px; margin: 12px 0; }
+.pf-preview { display: grid; gap: 10px; margin: 12px 0; padding: 12px; border: 1px solid var(--line, currentColor); border-radius: 8px; }
+.pf-preview[hidden], .pf-preview [hidden] { display: none; }
+.pf-preview h3, .pf-preview p { margin: 0; }
+.pf-preview #pf-import-source { overflow-wrap: anywhere; }
+.pf-counts { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }

@@ -1,0 +1,256 @@
+/* Shared AI views. Tokens come from shell.css (light and dark). */
+.notice { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--sidebar); color: var(--muted); font-size: 13px; white-space: pre-line; }
+.notice.is-error { background: var(--danger-bg); color: var(--danger); }
+.status-bar { display: grid; gap: 6px; }
+.status-bar:not(:has(:not([hidden]))) { display: none; }
+.muted { color: var(--muted); margin: 0; }
+
+.small-button, .primary-button, .text-button {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 4px 10px; white-space: nowrap;
+}
+.small-button:hover:not(:disabled), .text-button:hover:not(:disabled) { background: var(--hover); }
+.primary-button { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); padding: 6px 16px; }
+.text-button { border-color: transparent; background: transparent; color: var(--muted); text-decoration: underline; }
+.is-danger { color: var(--danger); }
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+select, input[type="text"], input[type="search"], textarea {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; min-width: 0; max-width: 100%;
+}
+textarea { resize: vertical; width: 100%; }
+
+.accounts { display: grid; gap: 8px; }
+.account-row { display: flex; gap: 12px; justify-content: space-between; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+.account-status { margin: 0; color: var(--muted); font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
+.login-box { border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; justify-items: start; }
+.login-box p { margin: 0; }
+.login-url { display: block; max-width: 100%; overflow-wrap: anywhere; font: 12px/1.5 "Cascadia Mono", Consolas, monospace; color: var(--muted); user-select: all; }
+.model-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+.model-picker select { flex: 1 1 120px; }
+
+.messages-wrap { display: grid; gap: 8px; }
+.messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.empty { margin: 24px 0; text-align: center; color: var(--muted); }
+.message { display: grid; gap: 2px; padding: 8px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); max-width: 100%; }
+.message.is-user { background: var(--sidebar); border-color: transparent; }
+.message-role { font-size: 12px; color: var(--muted); }
+.message-role { order: -2; }
+.message-routine { order: -1; margin: 0; font-size: 12px; }
+.message-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-status { margin: 0; font-size: 12px; color: var(--muted); }
+.message[data-status="error"] .message-status { color: var(--danger); }
+
+.queue { display: grid; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.queue-head { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.queue-title { font-size: 13px; }
+.queue-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.queue-item { display: grid; gap: 4px; min-width: 0; }
+.queue-summary { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; min-width: 0; }
+.queue-number { font-weight: 600; min-width: 1.2em; }
+.queue-prompt { overflow-wrap: anywhere; min-width: 0; flex: 1 1 8em; }
+.queue-meta { font-size: 12px; }
+.queue-actions { justify-content: flex-end; flex-wrap: wrap; }
+.queue-paused { display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.queue-editor { display: grid; gap: 4px; }
+.message-queued { order: -1; margin: 0; font-size: 12px; }
+/* The composer (box, notes, connect notice, "/" list) is styled in composer.css. */
+
+.conversation-panel { display: grid; gap: 8px; align-content: start; }
+.list-tools { display: flex; gap: 6px; }
+.list-tools select { flex: 1 1 0; }
+.search-input { width: 100%; }
+.list-status { margin: 0; color: var(--muted); font-size: 13px; }
+.conversation-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.conversation-row { display: grid; gap: 0; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-mark { display: inline-flex; align-items: center; flex: none; margin-inline-end: 6px; vertical-align: middle; }
+.project-mark[hidden] { display: none; }
+.row-meta { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conversation-list li > .row-actions, .conversation-list li > select, .conversation-list li > .inline-edit, .conversation-list li > .confirm { margin: 2px 8px 6px; }
+.conversation-list li { border-bottom: 1px solid var(--line); }
+.inline-edit { display: flex; gap: 6px; flex-wrap: wrap; }
+.inline-edit input { flex: 1 1 140px; }
+.confirm { display: grid; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.confirm p { margin: 0; }
+.badge { font-size: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; color: var(--muted); }
+.projects, .project-form { display: grid; gap: 8px; }
+
+/* Full conversation page: its frame (sidebar, header, the chat column) is shell-frame.css. Here: what lies in
+   the chat column and is as wide as the text. */
+/* Flex column, not grid rows: hidden bars must not shift the composer into the
+   growing row. Only the message scroller takes the spare height. */
+.panel-layout > * { flex: 0 0 auto; }
+.panel-layout > .scroller { flex: 1 1 auto; }
+.scroller { overflow-y: auto; min-height: 0; padding-right: 4px; }
+.chat .messages-wrap { max-width: 820px; margin: 0 auto; }
+.chat .composer, .chat .status-bar { width: min(820px, 100%); margin-inline: auto; }
+
+/* Side panel (about 320px wide) */
+.panel-layout { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 10px; box-sizing: border-box; }
+.panel-layout .row-actions { justify-content: flex-start; }
+.panel-layout .model-picker select { flex-basis: 100px; }
+
+/* Agent: tool-use mode, activity, approval card, page context */
+.agent-controls { display: grid; gap: 6px; }
+.chat .agent-controls { width: min(820px, 100%); margin-inline: auto; }
+.agent-mode-line { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+.agent-hint { font-size: 12px; }
+.agent-activity { display: grid; gap: 8px; margin-top: 8px; }
+.agent-status { font-size: 13px; }
+.agent-takeover-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--focus); border-radius: 10px; background: var(--surface); }
+.agent-takeover-bar[hidden] { display: none; }
+.agent-takeover-bar[data-state="takeover"] { border-color: var(--danger); background: var(--danger-bg); }
+.agent-takeover-text { font-size: 12px; color: var(--ink); overflow-wrap: anywhere; }
+.agent-tools { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+.agent-tools li[data-status="error"], .agent-tools li[data-status="denied"] { color: var(--danger); }
+.approval-card { display: grid; gap: 8px; border: 2px solid var(--focus); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
+.approval-card h3 { margin: 0; font-size: 14px; }
+.approval-card p { margin: 0; font-size: 13px; }
+.approval-card dl { display: grid; gap: 6px; margin: 0; }
+.approval-card dl > div { display: grid; gap: 6px; }
+.approval-card dl > div > div { display: grid; gap: 2px; }
+.approval-card dt { font-size: 12px; color: var(--muted); }
+.approval-card dd { margin: 0; overflow-wrap: anywhere; word-break: break-all; font: 12px/1.5 "Cascadia Mono", Consolas, monospace; }
+.approval-card dd[data-role="approval-title"] { font: inherit; }
+.approval-card dd.approval-strong { font-size: 13px; font-weight: 700; }
+.approval-card dd.approval-wrap { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.approval-card dd.approval-text { max-height: 9em; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--canvas); }
+.approval-card dd[data-role="approval-role"], .approval-card dd[data-role="approval-scroll"] { font: inherit; }
+.approval-card .approval-notice { color: var(--muted); }
+.approval-card, .approval-card dl > div, .approval-card dl > div > div { min-width: 0; }
+.approval-tool { font-weight: 700; }
+.context-card { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface); }
+.context-heading { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+.context-title { overflow-wrap: anywhere; }
+.context-url { margin: 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; user-select: all; }
+.context-text { max-height: 200px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 4px 0 0; }
+.context-card p { margin: 0; font-size: 12px; }
+
+/* Site permissions: approval remember choices, run grants line (the settings table is in settings.css) */
+.approval-card .approval-site { font-weight: 700; overflow-wrap: anywhere; }
+.approval-card .confirm { background: var(--canvas); }
+.run-grants { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--muted); }
+.run-grants [data-role="run-grants-text"] { min-width: 0; overflow-wrap: anywhere; }
+
+/* Attachments: group, tab picker dialog, chips, message source lines */
+.attach-group { flex-wrap: wrap; align-items: center; }
+.attach-label { font-size: 13px; font-weight: 600; margin-inline-end: 2px; }
+.tab-dialog { display: grid; gap: 8px; border: 2px solid var(--focus); border-radius: 12px; padding: 10px 12px; background: var(--surface); min-width: 0; }
+.tab-dialog[hidden], .tab-dialog [hidden] { display: none; }
+.tab-choice-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 240px; overflow: auto; }
+.tab-choice { display: flex; gap: 8px; align-items: center; min-width: 0; font-size: 13px; }
+.tab-choice-text { display: grid; min-width: 0; flex: 1; }
+.tab-choice-title, .tab-choice-host { overflow-wrap: anywhere; }
+.tab-choice-host { font-size: 12px; }
+.context-total { font-size: 12px; }
+.context-chips { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.context-chip { display: grid; gap: 2px; min-width: 0; border-top: 1px solid var(--line); padding-top: 6px; }
+.context-chip:first-child { border-top: 0; padding-top: 0; }
+.chip-head { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; font-size: 12px; }
+.chip-head .context-title { font-size: 13px; min-width: 0; }
+.chip-head .context-host { overflow-wrap: anywhere; }
+.chip-head [hidden] { display: none; }
+.chip-kind { font-size: 12px; white-space: nowrap; }
+.badge.is-warn { color: var(--danger); border-color: var(--danger); }
+.context-chip.is-stale .context-title { text-decoration: line-through; text-decoration-color: var(--muted); }
+.file-note { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
+.file-error { color: var(--danger); }
+.file-note[hidden], .attach-group [hidden] { display: none; }
+.chip-preview { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); flex: none; }
+.message-attachments { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.message-attachments[hidden] { display: none; }
+.message-attachment.is-stale { color: var(--danger); }
+
+/* Memory: settings section, message "기억하기" editor */
+.memory-section { display: grid; gap: 8px; min-width: 0; }
+.memory-enable-line { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; }
+.memory-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.memory-row { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface); min-width: 0; }
+.memory-row[data-enabled="false"] .memory-text { color: var(--muted); }
+.memory-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.memory-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12px; min-width: 0; overflow-wrap: anywhere; }
+.memory-meta .text-button { padding: 0; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+.memory-editor { display: grid; gap: 4px; min-width: 0; }
+.memory-editor-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+.memory-count { font-size: 12px; }
+.memory-input { min-height: 56px; }
+.memory-import, .memory-trash { display: grid; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.memory-import[hidden], .memory-trash[hidden], .memory-editor [hidden], .memory-row [hidden] { display: none; }
+.message-actions { margin-top: 2px; }
+.message .memory-editor { margin-top: 4px; }
+.message .memory-editor[hidden] { display: none; }
+.panel-layout .memory-editor-bar { justify-content: flex-start; }
+.message-actions[hidden], .memory-meta [hidden] { display: none; }
+/* skills (C12): settings section, message mark (the slash menu of the composer is in composer.css) */
+.skills-section { display: grid; gap: 8px; min-width: 0; }
+.skill-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.skill-row { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface); min-width: 0; }
+.skill-row[data-enabled="false"] .skill-title, .skill-row[data-enabled="false"] .skill-description { color: var(--muted); }
+.skill-head { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; min-width: 0; overflow-wrap: anywhere; }
+.skill-name { font: 13px/1.5 "Cascadia Mono", Consolas, monospace; color: var(--muted); }
+.skill-origin { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; color: var(--muted); }
+.skill-hint { font-size: 12px; }
+.skill-description { margin: 0; overflow-wrap: anywhere; }
+.skill-row [hidden], .skill-form[hidden], .skill-form [hidden] { display: none; }
+.skill-form { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.skill-form-title { margin: 0; font-size: 15px; }
+.skill-field { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+.skill-field input[type="text"] { width: 100%; box-sizing: border-box; }
+.skill-count { font-size: 12px; justify-self: end; }
+.skill-instructions { min-height: 120px; }
+.skill-preview, .skill-refused { margin: 0; padding-left: 18px; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.skill-result-text { margin: 0; }
+.message-skill { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
+.message-skill[hidden] { display: none; }
+
+/* MCP servers (settings: servers, presets, dialogs, toasts) */
+.mcp-section { min-width: 0; position: relative; }
+.mcp-section [hidden] { display: none; }
+.mcp-section-title { margin: 8px 0 0; font-size: 14px; }
+.mcp-info-box { display: grid; gap: 2px; }
+.mcp-info-title { color: var(--ink); }
+.mcp-info-text { margin: 0; }
+.mcp-server-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.mcp-server-row { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--surface); min-width: 0; }
+.mcp-server-row[data-enabled="false"] .mcp-name { color: var(--muted); }
+.mcp-icon { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--sidebar); color: var(--muted); display: inline-grid; place-items: center; font-size: 13px; font-weight: 600; }
+.mcp-main { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; }
+.mcp-title-line { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.mcp-name { overflow-wrap: anywhere; }
+.mcp-desc { margin: 0; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.mcp-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.mcp-dot.is-ok { background: #1a7f37; }
+.mcp-dot.is-warn { background: #d97706; }
+.mcp-dot.is-bad { background: var(--danger); }
+.mcp-tail { flex: none; display: flex; gap: 8px; align-items: center; position: relative; }
+.mcp-progress { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--focus); animation: mcp-spin 0.8s linear infinite; }
+@keyframes mcp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mcp-progress { animation: none; } }
+.mcp-switch { display: inline-flex; align-items: center; }
+.mcp-menu-button, .mcp-preset-button { border: 1px solid transparent; background: transparent; border-radius: 8px; width: 28px; height: 28px; font-size: 16px; line-height: 1; color: var(--ink); }
+.mcp-menu-button:hover, .mcp-preset-button:hover:not(:disabled) { background: var(--hover); }
+.mcp-menu { position: absolute; top: 100%; right: 0; z-index: 20; min-width: 150px; display: grid; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); }
+.mcp-menu-item { border: 0; background: transparent; text-align: start; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+.mcp-menu-item:hover:not(:disabled) { background: var(--hover); }
+.mcp-menu-item:disabled { color: var(--muted); }
+.mcp-menu-item.is-danger { color: var(--danger); }
+.mcp-add-row { display: flex; gap: 8px; align-items: center; border: 1px dashed var(--line); border-radius: 12px; background: transparent; padding: 8px 10px; text-align: start; }
+.mcp-add-row:hover { background: var(--hover); }
+.mcp-add-icon { width: 28px; height: 28px; display: inline-grid; place-items: center; font-size: 16px; color: var(--muted); }
+.mcp-presets { display: grid; gap: 6px; }
+.mcp-toasts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mcp-toasts:empty { display: none; }
+.mcp-toast { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 10px; background: var(--sidebar); color: var(--ink); font-size: 13px; }
+.mcp-toast.is-error { background: var(--danger-bg); color: var(--danger); }
+.mcp-toast-text { overflow-wrap: anywhere; min-width: 0; }
+.mcp-dialog-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.4); display: grid; place-items: center; padding: 16px; }
+.mcp-dialog { width: min(520px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--canvas); padding: 16px; min-width: 0; }
+.mcp-dialog-title { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.mcp-dialog-actions { justify-content: flex-end; }
+.mcp-dialog select, .mcp-dialog textarea, .mcp-dialog input[type="text"], .mcp-dialog input[type="password"] { width: 100%; box-sizing: border-box; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+.mcp-panel, .mcp-advanced { display: grid; gap: 8px; min-width: 0; }
+.mcp-hint { font-size: 12px; }
+.mcp-tool-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.mcp-tool { display: grid; gap: 2px; padding-top: 6px; border-top: 1px solid var(--line); min-width: 0; }
+.mcp-tool-head { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; min-width: 0; }
+.mcp-tool-name { font: 13px/1.5 "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
+.mcp-tool-description { overflow-wrap: anywhere; white-space: pre-wrap; }

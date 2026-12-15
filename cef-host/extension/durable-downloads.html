@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://naru-api.localhost; form-action 'none'; base-uri 'none'">
+  <title>브라우저를 닫아도 계속 받기 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="cloud-sync.css">
+  <link rel="stylesheet" href="download-queue.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+  <main class="sync-page">
+    <header class="sync-header">
+      <a class="sync-back" href="download-queue.html">다운로드 관리로 돌아가기</a>
+      <h1>브라우저를 닫아도 계속 받기</h1>
+      <p>여기서 시작한 파일은 나루가 Windows 백그라운드에서 받습니다. 브라우저를 닫거나 다시 켜도 이어서 받습니다. 받은 뒤에는 저장할 폴더를 직접 고릅니다.</p>
+    </header>
+
+    <form id="dd-form" class="sync-card" aria-labelledby="dd-form-title" novalidate autocomplete="off">
+      <h2 id="dd-form-title">새로 받기</h2>
+      <p class="sync-muted">직접 내려받는 HTTPS 주소만 넣을 수 있습니다. 로그인 정보가 들어간 주소와 # 이후 부분이 있는 주소는 받지 않습니다. 브라우저의 쿠키를 전달하지 않으므로 사이트 로그인이 필요한 파일은 일반 다운로드로 받으세요.</p>
+      <label for="dd-url">다운로드 주소
+        <input id="dd-url" type="text" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://example.com/file.zip" aria-describedby="dd-url-error">
+      </label>
+      <p id="dd-url-error" class="sync-status" role="alert"></p>
+      <label for="dd-name">저장될 파일 이름
+        <input id="dd-name" type="text" spellcheck="false" autocomplete="off" maxlength="120" aria-describedby="dd-name-note dd-name-error">
+      </label>
+      <p id="dd-name-note" class="sync-muted">주소에서 이름을 추천합니다. 폴더 경로 없이 파일 이름만 쓸 수 있고, 마음대로 고칠 수 있습니다.</p>
+      <p id="dd-name-error" class="sync-status" role="alert"></p>
+      <div class="sync-actions"><button id="dd-start" class="sync-button sync-primary" type="button">받기 시작</button></div>
+    </form>
+
+    <section class="sync-card" aria-labelledby="dd-list-title">
+      <h2 id="dd-list-title">백그라운드로 받는 파일</h2>
+      <p class="sync-muted">이 파일들은 나루가 관리하는 임시 파일입니다. 받기가 끝나면 ‘폴더에 저장’으로 원하는 위치에 복사본을 만드세요. 복사본은 목록에서 지워도 남습니다. 목록에서 직접 지우기 전에는 임시 파일이 보관됩니다. 이 화면을 보고 있는 동안에만 진행 상황을 확인합니다.</p>
+      <p id="dd-summary" class="sync-muted" role="status" aria-live="polite">목록을 불러오는 중입니다.</p>
+      <ul id="dd-list" class="dq-list" aria-label="백그라운드 다운로드 목록"></ul>
+      <div class="sync-actions"><button id="dd-refresh" class="sync-button" type="button">목록 새로 확인</button></div>
+    </section>
+
+    <p id="dd-status" class="sync-status" role="status" aria-live="polite"></p>
+  </main>
+  <script src="download-handoff.js"></script>
+  <script src="durable-downloads.js"></script>
+</body>
+</html>

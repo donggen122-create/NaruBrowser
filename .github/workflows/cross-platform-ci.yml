@@ -1,0 +1,86 @@
+name: Cross-Platform Security & Parity CI (M4)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Clippy gates (core, naru-cli, server)
+        shell: pwsh
+        run: |
+          cargo clippy --locked --lib -- -D warnings
+          cargo clippy --locked --bin naru-cli -- -D warnings
+          cargo clippy --manifest-path server/Cargo.toml --locked -- -D warnings
+      - name: Cross-platform boundary & core tests
+        shell: pwsh
+        run: |
+          $out = cargo test --locked --lib platform:: -- --test-threads=4 | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0 -or $out -match '0 passed;') { throw "Expected platform:: tests to pass (>=1)" }
+          cargo test --locked --bin naru-cli -- --test-threads=4
+          cargo test --manifest-path server/Cargo.toml --locked -- --test-threads=4
+      - name: Verify cross-platform contract script
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Verify-CrossPlatformContract.ps1 -SkipCargo
+
+  ubuntu-24-04:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Inspect Ubuntu 24.04 AppArmor userns & Landlock kernel state
+        run: |
+          uname -a
+          cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns || true
+      - name: Ensure libsqlite3-dev for naru-server
+        run: |
+          if [ ! -e /usr/lib/x86_64-linux-gnu/libsqlite3.so ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libsqlite3-dev
+          fi
+      - name: Clippy gates (core lib + server)
+        run: |
+          cargo clippy --locked --lib -- -D warnings
+          cargo clippy --manifest-path server/Cargo.toml --locked -- -D warnings
+      - name: Platform M2 security & server tests
+        run: |
+          cargo test --locked --lib platform:: -- --test-threads=4
+          cargo test --manifest-path server/Cargo.toml --locked -- --test-threads=4
+      - name: Verify Linux M2 isolation planning & binary validation (fail-closed)
+        run: |
+          out=$(cargo test --locked --lib platform::tests::linux_m2_ -- --nocapture)
+          echo "$out"
+          echo "$out" | grep -q "test result: ok\."
+          ! echo "$out" | grep -q "0 passed;"
+
+  macos-15:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Clippy gates (core lib + server)
+        run: |
+          cargo clippy --locked --lib -- -D warnings
+          cargo clippy --manifest-path server/Cargo.toml --locked -- -D warnings
+      - name: Platform M3 XPC entitlement, O_NOFOLLOW/F_FULLFSYNC & server tests
+        run: |
+          out=$(cargo test --locked --lib platform::tests::macos_m3_ -- --nocapture)
+          echo "$out"
+          echo "$out" | grep -q "test result: ok\."
+          ! echo "$out" | grep -q "0 passed;"
+          cargo test --locked --lib platform:: -- --test-threads=4
+          cargo test --manifest-path server/Cargo.toml --locked -- --test-threads=4

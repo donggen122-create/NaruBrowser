@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>시작할 때 열 페이지 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="cloud-sync.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+  <main class="sync-page">
+    <header class="sync-header">
+      <a class="sync-back" href="settings.html#general">설정으로 돌아가기</a>
+      <h1>시작할 때 열 페이지</h1>
+    </header>
+    <section class="sync-card" aria-label="시작 동작">
+      <label>브라우저를 열 때
+        <select id="mode" disabled>
+          <option value="5">새 탭 열기</option>
+          <option value="1">지난번에 열었던 탭 복원</option>
+          <option value="4">지정한 페이지 열기</option>
+        </select>
+      </label>
+      <p id="policy" class="sync-muted"></p>
+    </section>
+    <section class="sync-card" aria-labelledby="pages-heading">
+      <h2 id="pages-heading">지정한 페이지</h2>
+      <p class="sync-muted">‘지정한 페이지 열기’를 선택하면 아래 순서로 열립니다.</p>
+      <ol id="pages" class="sync-outbox-list"></ol>
+      <p id="empty" hidden>등록한 페이지가 없습니다.</p>
+      <button id="pick-tabs" type="button" class="sync-button" aria-expanded="false" aria-controls="tab-picker" disabled>현재 창의 탭에서 선택</button>
+      <div id="tab-picker" class="sync-remember" role="group" aria-label="현재 창의 탭 선택" hidden>
+        <label class="sync-check"><input type="checkbox" id="pick-all">모두 선택</label>
+        <ul id="tab-options" class="sync-outbox-list"></ul>
+        <div class="sync-actions">
+          <button id="add-tabs" type="button" class="sync-button" disabled>선택한 탭 추가</button>
+          <button id="cancel-tabs" type="button" class="sync-button">닫기</button>
+        </div>
+      </div>
+      <form id="address-form" class="sync-card">
+        <label>페이지 주소 <input id="address" type="text" inputmode="url" placeholder="https://example.com" spellcheck="false" required disabled></label>
+        <button id="add-address" class="sync-button" disabled>주소 추가</button>
+      </form>
+      <div class="sync-card">
+        <label>나루 페이지
+          <select id="preset" disabled>
+            <option value="conversation.html">대화</option>
+            <option value="tasks.html">작업</option>
+            <option value="routines.html">루틴</option>
+            <option value="settings.html#devices">기기와 도구 설정</option>
+            <option value="newtab.html">새 탭</option>
+            <option value="history-visits.html">방문 기록</option>
+          </select>
+        </label>
+        <button type="button" id="add-preset" class="sync-button" disabled>나루 페이지 추가</button>
+      </div>
+      <div class="sync-actions">
+        <button id="save" type="button" class="sync-button sync-primary" disabled>목록 저장</button>
+        <button id="reload" type="button" class="sync-button">저장된 값 다시 불러오기</button>
+      </div>
+    </section>
+    <p role="status" aria-live="polite" id="status"></p>
+    <button type="button" id="chromium" class="sync-button">Chromium 시작 설정 열기</button>
+  </main>
+  <script src="naru-api.js"></script>
+  <script src="startup-settings.js"></script>
+</body>
+</html>

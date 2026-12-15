@@ -1,0 +1,28 @@
+.tt-scope { border: 0; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.tt-scope legend { padding: 0; margin-bottom: 4px; font-weight: 650; }
+.tt-scope label { display: inline-flex; align-items: center; gap: 6px; }
+.tt-scope input[type="radio"] { width: auto; margin: 0; }
+.tt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tt-list:empty { display: none; }
+.tt-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--canvas); transition: border-color var(--dur-fast, 120ms) var(--ease-spring, ease), background var(--dur-fast, 120ms) var(--ease-spring, ease); }
+.tt-item:hover { border-color: var(--line-strong, var(--line)); background: var(--hover); }
+.tt-item > label { display: flex; align-items: flex-start; gap: 8px; font-weight: 650; }
+.tt-item input[type="checkbox"] { width: auto; margin-top: 3px; }
+.tt-count { font-weight: 400; opacity: .75; }
+.tt-tabs { margin: 6px 0 0 24px; padding: 0; list-style: none; font-size: 13px; line-height: 18px; overflow-wrap: anywhere; opacity: .85; }
+.stg-save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.stg-save-row input[type="text"] { flex: 1 1 200px; min-width: 0; }
+.stg-subtitle { margin: 14px 0 6px; font-size: 15px; }
+.stg-saved-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.stg-hosts { margin-left: 0; }
+.stg-live-item .tt-count { margin-left: 4px; }
+.stg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; background: #9aa0a6; flex: none; }
+.stg-dot[data-color="blue"] { background: #1a73e8; }
+.stg-dot[data-color="red"] { background: #d93025; }
+.stg-dot[data-color="yellow"] { background: #f9ab00; }
+.stg-dot[data-color="green"] { background: #1e8e3e; }
+.stg-dot[data-color="pink"] { background: #d01884; }
+.stg-dot[data-color="purple"] { background: #9334e6; }
+.stg-dot[data-color="cyan"] { background: #129eaf; }
+.stg-dot[data-color="orange"] { background: #e8710a; }
+.tt-item:focus-within { outline: 2px solid var(--accent, Highlight); outline-offset: 1px; }

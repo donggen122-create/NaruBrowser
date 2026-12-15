@@ -1,0 +1,50 @@
+[package]
+name = "naru-cef"
+version = "1.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "Naru Browser CEF (Chrome runtime style) host"
+
+# Independent package: not a member of the root workspace.
+[workspace]
+
+# Windows sandbox layout: CEF's bootstrap.exe (renamed to naru-cef.exe by
+# bundle.ps1) loads this DLL (copied as naru-cef.dll) and calls RunWinMain.
+# There is no Rust exe: a process that is not started through bootstrap.exe
+# cannot run the Chromium sandbox.
+[lib]
+name = "naru_cef"
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+# Pin cef-rs 156.4.0+156.0.26, including the matching sys and download-cef crates.
+# `sandbox` builds libcef_dll_wrapper with USE_SANDBOX=ON.
+cef = { git = "https://github.com/tauri-apps/cef-rs.git", rev = "9aa78c450489eddb828eb982eaee6c104a89d348", default-features = false, features = ["sandbox"] }
+
+# The engine-independent Naru library (AI providers, workspace, shell core).
+naru-browser = { path = "..", default-features = false }
+
+# JSON and URL handling for API routes and rt_engine.
+serde_json = "1"
+url = "2"
+
+# PNG data of Page.captureScreenshot (page_png.rs); already in Cargo.lock.
+base64 = "0.22.1"
+
+[target.'cfg(windows)'.dependencies]
+# Evergreen WebView2 is loaded on demand for protected video in Windows tabs.
+webview2-com = "0.39.1"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.dev]
+debug = 1
+# Match the root package on the project drive, where incremental hard links become full copies.
+incremental = false

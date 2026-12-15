@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>방문 기록 보기 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="cloud-sync.css">
+  <link rel="stylesheet" href="history-visits.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+  <main class="sync-page">
+    <header class="sync-header">
+      <a class="sync-back" href="settings.html">설정으로 돌아가기</a>
+      <h1>방문 기록 보기</h1>
+      <p>기간을 고른 뒤 주소를 선택하면 방문한 날짜와 시각을 볼 수 있습니다.</p>
+    </header>
+
+    <section class="sync-card" aria-labelledby="hv-range-title">
+      <h2 id="hv-range-title">기간</h2>
+      <div class="sync-actions" role="group" aria-labelledby="hv-range-title">
+        <button id="hv-today" class="sync-button" type="button" aria-pressed="false">오늘</button>
+        <button id="hv-yesterday" class="sync-button" type="button" aria-pressed="false">어제</button>
+        <button id="hv-week" class="sync-button" type="button" aria-pressed="false">최근 7일</button>
+        <button id="hv-month" class="sync-button" type="button" aria-pressed="false">최근 30일</button>
+        <button id="hv-custom" class="sync-button" type="button" aria-pressed="false">날짜 직접 선택</button>
+      </div>
+      <div id="hv-custom-box" class="sync-fields" hidden>
+        <label>시작 날짜<input id="hv-from" type="date"></label>
+        <label>끝 날짜 (이 날 포함)<input id="hv-to" type="date"></label>
+        <div class="sync-actions"><button id="hv-apply" class="sync-button sync-primary" type="button">적용</button></div>
+      </div>
+      <p id="hv-range-label" class="sync-muted"></p>
+      <label>
+        주소·제목 검색
+        <input id="hv-query" type="search" autocomplete="off" maxlength="200" placeholder="비워 두면 기간 전체">
+      </label>
+    </section>
+
+    <p id="hv-status" class="sync-status" role="status" aria-live="polite"></p>
+
+    <details id="hv-timeline" class="sync-card">
+      <summary>시간순 방문 기록</summary>
+      <p id="hv-timeline-status" class="sync-status" role="status" aria-live="polite"></p>
+      <ol id="hv-timeline-list" class="hv-list" aria-label="최근 방문부터 시간순"></ol>
+      <button id="hv-timeline-more" class="sync-button" type="button" aria-controls="hv-timeline-list" hidden>이전 방문 더 보기</button>
+    </details>
+
+    <section class="sync-card" aria-labelledby="hv-results-title">
+      <h2 id="hv-results-title">기간 안에 방문한 주소</h2>
+      <ul id="hv-results" class="hv-list" aria-label="방문한 주소"></ul>
+      <button id="hv-more" class="sync-button" type="button" aria-controls="hv-results" hidden>방문 기록 더 보기</button>
+    </section>
+
+    <section class="sync-card" aria-labelledby="hv-top-title">
+      <h2 id="hv-top-title">자주 방문한 사이트</h2>
+      <p id="hv-top-note" class="sync-muted">선택한 기간에 이 기기에서 자주 방문한 사이트를 보여 줍니다. 사이트 아래의 페이지를 선택하면 그 주소의 방문 시각을 확인할 수 있습니다. 주소·제목 검색어는 순위에 영향을 주지 않습니다.</p>
+      <div class="sync-actions"><button id="hv-top-load" class="sync-button" type="button">자주 방문한 사이트 보기</button></div>
+      <p id="hv-top-status" class="sync-status" role="status" aria-live="polite"></p>
+      <ol id="hv-top-list" class="hv-list" aria-label="자주 방문한 사이트"></ol>
+    </section>
+
+    <section class="sync-card" aria-labelledby="hv-range-delete-title">
+      <h2 id="hv-range-delete-title">선택한 기간의 방문 기록 삭제</h2>
+      <p id="hv-range-delete-note" class="sync-muted">선택한 기간에 방문한 모든 사이트의 기록을 삭제합니다. 검색어는 삭제 대상을 좁히지 않습니다.</p>
+      <div class="hv-danger">
+        <div class="sync-actions"><button id="hv-range-delete" class="sync-button" type="button" disabled>선택한 기간의 모든 방문 기록 삭제…</button></div>
+        <div id="hv-range-confirm" class="hv-confirm" role="alertdialog" aria-labelledby="hv-range-confirm-title" aria-describedby="hv-range-confirm-interval hv-range-confirm-info" tabindex="-1" hidden>
+          <h3 id="hv-range-confirm-title">이 기간의 방문 기록을 모두 삭제할까요?</h3>
+          <p id="hv-range-confirm-interval" class="sync-address"></p>
+          <p id="hv-range-confirm-info">이 기간에 방문한 모든 사이트의 기록이 삭제됩니다. 검색어와 상관없이 이 프로필에서만 지워지며 복구할 수 없습니다.</p>
+          <div class="sync-actions">
+            <button id="hv-range-confirm-cancel" class="sync-button" type="button">취소</button>
+            <button id="hv-range-confirm-yes" class="sync-button hv-danger-button" type="button">이 기간의 모든 사이트 기록 삭제</button>
+          </div>
+        </div>
+        <p id="hv-range-delete-status" class="sync-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="sync-card" aria-labelledby="he-title">
+      <h2 id="he-title">방문 기록 내보내기</h2>
+      <p class="sync-muted">화면에 표시된 주소만 내보내거나, 선택한 기간과 적용된 검색어에 맞는 모든 주소를 내보낼 수 있습니다. 선택한 기간 안의 원래 방문 시각을 Chrome 방문 기록 JSON으로 저장합니다. 로그인 정보가 들어 있는 주소와 http·https가 아닌 주소는 제외됩니다. 미리보기에서 파일로 저장을 눌러야 이 기기에 저장됩니다.</p>
+      <div class="sync-actions">
+        <button id="he-build" class="sync-button" type="button" disabled>표시된 방문 기록 내보내기…</button>
+        <button id="he-build-all" class="sync-button" type="button" disabled>기간·검색 결과 전체 내보내기…</button>
+        <button id="he-cancel" class="sync-button" type="button" hidden>취소</button>
+      </div>
+      <p id="he-status" class="sync-status" role="status" aria-live="polite"></p>
+      <div id="he-preview" hidden>
+        <p id="he-summary" class="sync-muted"></p>
+        <div class="sync-actions">
+          <button id="he-download" class="sync-button sync-primary" type="button" disabled>파일로 저장</button>
+          <button id="he-discard" class="sync-button" type="button">미리보기 닫기</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="hv-detail"class="sync-card" aria-labelledby="hv-detail-title" tabindex="-1" hidden>
+      <h2 id="hv-detail-title">방문 시각</h2>
+      <p id="hv-detail-url" class="sync-address"></p>
+      <p id="hv-detail-summary" class="sync-muted"></p>
+      <ul id="hv-detail-list" class="hv-list" aria-label="방문 시각"></ul>
+      <div class="sync-actions">
+        <a id="hv-open" class="sync-button" target="_blank" rel="noopener noreferrer">이 주소 열기</a>
+        <button id="hv-site-data" class="sync-button" type="button">이 사이트 권한·저장 데이터</button>
+      </div>
+      <div class="hv-danger">
+        <div class="sync-actions"><button id="hv-delete" class="sync-button" type="button">이 주소의 모든 방문 기록 삭제…</button></div>
+        <div id="hv-confirm" class="hv-confirm" role="alertdialog" aria-labelledby="hv-confirm-title" aria-describedby="hv-confirm-url hv-confirm-scope" tabindex="-1" hidden>
+          <h3 id="hv-confirm-title">이 주소의 방문 기록을 삭제할까요?</h3>
+          <p id="hv-confirm-url" class="sync-address"></p>
+          <p id="hv-confirm-scope">모든 날짜의 방문 기록이 삭제됩니다. 삭제 후에는 복구할 수 없습니다.</p>
+          <div class="sync-actions">
+            <button id="hv-confirm-cancel" class="sync-button" type="button">취소</button>
+            <button id="hv-confirm-yes" class="sync-button hv-danger-button" type="button">모든 날짜의 이 주소 기록 삭제</button>
+          </div>
+        </div>
+        <p id="hv-delete-status" class="sync-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="sync-card" aria-labelledby="ht-title">
+      <h2 id="ht-title">방문 기록 가져오기</h2>
+      <p class="sync-muted">이 PC의 브라우저 프로필이나 Chrome에서 내보낸 방문 기록 JSON 파일을 선택하세요. 원래 방문 시각과 제목을 미리 볼 수 있습니다. 나루 방문 기록에는 가져온 시각으로 추가됩니다.</p>
+      <div class="sync-actions">
+        <button id="ht-source-scan" class="sync-button" type="button" aria-controls="ht-source-picker" aria-expanded="false">이 PC의 브라우저에서 찾기</button>
+        <button id="ht-source-cancel" class="sync-button" type="button" hidden>브라우저 선택 닫기</button>
+      </div>
+      <div id="ht-source-picker" hidden>
+        <label for="ht-source">브라우저 프로필</label>
+        <select id="ht-source"></select>
+        <div class="sync-actions">
+          <button id="ht-source-preview" class="sync-button" type="button" aria-controls="ht-list" disabled>선택한 프로필 미리보기</button>
+        </div>
+      </div>
+      <label>
+        방문 기록 JSON 파일 선택
+        <input id="ht-file" type="file" accept=".json,application/json" aria-describedby="ht-file-help">
+      </label>
+      <p id="ht-file-help" class="sync-muted">JSON 파일은 이 기기에서 열며 최대 64 MiB, 처음 20만 건까지 미리 봅니다.</p>
+      <p id="ht-status" class="sync-status" role="status" aria-live="polite"></p>
+      <p id="ht-summary" class="sync-muted"></p>
+      <div id="ht-tools" hidden>
+        <label>
+          주소·제목 거르기
+          <input id="ht-filter" type="search" autocomplete="off" maxlength="200" placeholder="비워 두면 전체">
+        </label>
+        <div class="sync-actions">
+          <button id="ht-select-all" class="sync-button" type="button" disabled>보이는 조건의 주소 모두 선택</button>
+          <button id="ht-deselect-matches" class="sync-button" type="button" hidden disabled>검색 결과 선택 해제</button>
+          <button id="ht-select-none" class="sync-button" type="button" disabled>선택 모두 해제</button>
+        </div>
+        <div id="ht-pager" class="sync-actions" role="group" aria-label="미리보기 페이지" hidden>
+          <button id="ht-previous" class="sync-button" type="button" aria-controls="ht-list">이전</button>
+          <label>페이지 <input id="ht-page" type="number" min="1" step="1" value="1"></label>
+          <button id="ht-go" class="sync-button" type="button" aria-controls="ht-list">이동</button>
+          <button id="ht-next" class="sync-button" type="button" aria-controls="ht-list">다음</button>
+          <span id="ht-range" class="sync-muted"></span>
+        </div>
+        <ul id="ht-list" class="hv-list" aria-label="가져올 수 있는 주소"></ul>
+        <p id="ht-count" class="sync-muted"></p>
+        <div class="sync-actions"><button id="ht-import" class="sync-button sync-primary" type="button" disabled>선택한 주소 가져오기…</button></div>
+        <div id="ht-confirm" class="hv-confirm" role="alertdialog" aria-labelledby="ht-confirm-title" aria-describedby="ht-confirm-text" tabindex="-1" hidden>
+          <h3 id="ht-confirm-title">선택한 주소를 방문 기록에 추가할까요?</h3>
+          <p id="ht-confirm-text"></p>
+          <div class="sync-actions">
+            <button id="ht-confirm-cancel" class="sync-button" type="button">취소</button>
+            <button id="ht-confirm-yes" class="sync-button sync-primary" type="button">가져오기</button>
+          </div>
+        </div>
+        <progress id="ht-progress" max="1" value="0" hidden></progress>
+        <p id="ht-progress-text" class="sync-muted" role="status" aria-live="off"></p>
+        <div class="sync-actions">
+          <button id="ht-stop" class="sync-button" type="button" hidden>중단</button>
+          <button id="ht-retry" class="sync-button" type="button" hidden>남은 주소 다시 시도</button>
+        </div>
+      </div>
+      <div class="sync-actions"><button id="ht-clear" class="sync-button" type="button" disabled>불러온 목록 지우기</button></div>
+    </section>
+  </main>
+  <script src="naru-api.js"></script>
+  <script src="history-export.js"></script>
+  <script src="history-timeline.js"></script>
+  <script src="history-top-sites.js"></script>
+  <script src="history-visits.js"></script>
+  <script src="history-transfer.js"></script>
+</body>
+</html>

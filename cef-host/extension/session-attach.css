@@ -1,0 +1,96 @@
+/* Chips of the v1 composer (the ui-chip of ui.css) and of sent messages, the "@" tab list, "더 보기"
+   (docs/CEF_R5_CONTEXT.md, docs/CEF_UI_OVERHAUL.md 6.1). Tokens only (tests/cef-shell/ui-style.test.cjs). */
+
+/* ---- composer: the chip row at the top of the box ---- */
+.attach-area { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+/* one refusal on a line */
+.attach-note { margin: 0; padding: 0 var(--space-2); color: var(--danger); font-size: var(--text-xs); line-height: var(--lh); overflow-wrap: anywhere; white-space: pre-line; }
+.attach-region-status { margin: 0; padding: 0 var(--space-2); color: var(--muted); font-size: var(--text-xs); line-height: var(--lh); }
+/* many chips do not push the conversation away: the rows of the composer scroll */
+.composer-chips { min-width: 0; max-height: min(188px, 30vh); margin: 0; overflow-y: auto; list-style: none; }
+.composer-chip { min-width: 0; }
+.composer-chip .ui-chip-sub { max-width: 18ch; overflow: hidden; text-overflow: ellipsis; }
+.composer-chip.is-failed .ui-chip-sub { max-width: none; }
+/* the chip the page puts there by itself (the tab in front) is drawn lighter than what the user attached */
+.composer-chip[data-kind="current-tab"] { background: transparent; }
+
+/* tab list: "@" in the input, "열린 탭 추가". It opens above the box and lies over what is there, so the input does not move. */
+.attach-tab-menu {
+  position: absolute; z-index: 20; left: 0; right: 0; bottom: calc(100% + var(--space-2)); max-height: 240px; padding: var(--space-2); overflow-y: auto;
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--glass-surface-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass); transform-origin: bottom center; animation: attach-pop-in var(--dur-fast) var(--ease-spring);
+}
+@keyframes attach-pop-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+.attach-tab-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.attach-tab-option {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; min-height: var(--size-control); padding: 0 var(--space-3);
+  border-radius: var(--radius-md); cursor: pointer; font-size: var(--text-sm);
+  transition: background var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press);
+}
+.attach-tab-option:hover, .attach-tab-option.is-active, .attach-tab-option:focus-visible { background: var(--hover); outline: none; }
+.attach-tab-option:active { transform: scale(0.985); }
+.attach-tab-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-tab-host { flex: none; color: var(--muted); font-size: var(--text-xs); }
+.attach-tab-empty { padding: var(--space-2) var(--space-3); color: var(--muted); font-size: var(--text-sm); }
+/* skill mention: search field, a description that may shrink, and the cancel button under the list */
+.attach-skill-menu { display: flex; flex-direction: column; gap: var(--space-2); }
+.attach-skill-search { width: 100%; min-height: var(--size-control); padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); color: inherit; font: inherit; font-size: var(--text-sm); }
+.attach-skill-menu .attach-tab-host { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-skill-menu .ui-button { align-self: flex-end; }
+
+/* ---- conversation: chips on user and steering bubbles, above the bubble, on the bubble's side.
+   These keep their own small shape until the conversation flow is moved (U4). ---- */
+.attach-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.attach-chip { display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; min-width: 0; padding: 2px var(--space-1) 2px var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-full); background: var(--surface); color: var(--ink); font-size: var(--text-xs); }
+.attach-icon { flex: none; color: var(--muted); }
+/* The name stands out from what follows it. Said here in full: ai-view.css has an `.attach-label` of its own (the "첨부" caption of the old buttons). */
+.attach-chip .attach-label { min-width: 0; max-width: 24ch; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; font-weight: var(--weight-strong); }
+.attach-sub { flex: none; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-thumb { flex: none; width: 48px; height: 48px; object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--canvas); }
+/* a chip with a preview is a rounded box, not a pill */
+.attach-chip:has(.attach-thumb) { padding-block: var(--space-1); padding-inline-start: var(--space-1); border-radius: var(--radius-lg); }
+.session-user.has-chips { flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.session-chips { justify-content: flex-end; max-width: min(100%, 640px); }
+.attach-chip.is-sent { padding: 2px var(--space-2); }
+.attach-chip-link, .attach-chip-body { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; color: inherit; text-decoration: none; }
+.attach-chip-link:hover .attach-label, .attach-chip-link:focus-visible .attach-label { text-decoration: underline; }
+
+/* a user message longer than 20 lines is cut */
+.session-text.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 20; line-clamp: 20; overflow: hidden; }
+.session-more { justify-self: start; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: var(--text-xs); cursor: pointer; transition: color var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press); }
+.session-more:hover, .session-more:focus-visible { color: var(--ink); text-decoration: underline; }
+.session-more:active { transform: scale(0.97); }
+
+/* ---- response annotations: the button next to a selection in an answer and the box it opens (docs/CEF_R5_CONTEXT.md 5.2) ---- */
+.annotate-button { position: fixed; z-index: 30; box-shadow: var(--shadow-glass); background: var(--glass-surface-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--line-strong); transition: transform var(--dur-press) var(--ease-press); }
+.annotate-button:active { transform: scale(0.96); }
+.annotate-box {
+  position: fixed; z-index: 30; display: flex; flex-direction: column; gap: var(--space-2); width: min(320px, calc(100vw - 16px)); padding: var(--space-3);
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--glass-surface-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass); transform-origin: top left; animation: attach-pop-in var(--dur-fast) var(--ease-spring);
+}
+.annotate-quote { max-height: 6em; margin: 0; padding: 0 0 0 var(--space-2); overflow-y: auto; border-left: 2px solid var(--line-strong); color: var(--muted); font-size: var(--text-sm); line-height: var(--lh); overflow-wrap: anywhere; }
+.annotate-comment { box-sizing: border-box; width: 100%; min-height: 4.5em; padding: var(--space-2); resize: vertical; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--canvas); color: var(--ink); font: inherit; font-size: var(--text-sm); }
+.annotate-comment:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.annotate-hint { margin: 0; color: var(--muted); font-size: var(--text-xs); line-height: var(--lh); }
+.annotate-hint.is-error { color: var(--danger); }
+.annotate-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.attach-chip-action { margin-inline: var(--space-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .attach-tab-menu, .annotate-box { animation: none; }
+  .attach-tab-option, .session-more, .annotate-button { transition: none; }
+  .attach-tab-option:active, .session-more:active, .annotate-button:active { transform: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .attach-tab-menu, .annotate-button, .annotate-box {
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow-2);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .attach-tab-menu, .attach-chip, .annotate-button, .annotate-box { border-width: var(--focus-ring-width); }
+}

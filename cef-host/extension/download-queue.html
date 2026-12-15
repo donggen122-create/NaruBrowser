@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>다운로드 관리 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="cloud-sync.css">
+  <link rel="stylesheet" href="download-queue.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+  <main class="sync-page">
+    <header class="sync-header">
+      <a class="sync-back" href="settings.html">설정으로 돌아가기</a>
+      <h1>다운로드 관리</h1>
+      <p>받는 중인 파일을 일시중지하거나 취소할 수 있습니다. 중단된 파일은 이어받을 수 있습니다. 이어받기가 불가능한 파일은 원래 주소에서 다시 받을 수 있는지 확인하세요. 이 화면을 보고 있는 동안에만 확인합니다.</p>
+    </header>
+
+    <section id="dq-permission" class="sync-card" aria-labelledby="dq-permission-title">
+      <h2 id="dq-permission-title">다운로드 권한</h2>
+      <p id="dq-permission-note" class="sync-muted">권한을 확인하는 중입니다.</p>
+      <div class="sync-actions">
+        <button id="dq-grant" class="sync-button sync-primary" type="button" hidden>다운로드 권한 허용</button>
+      </div>
+    </section>
+
+    <section id="dq-new" class="sync-card" aria-labelledby="dq-new-title">
+      <h2 id="dq-new-title">파일 주소에서 다운로드</h2>
+      <form id="dq-form" class="sync-actions" novalidate autocomplete="off">
+        <label for="dq-url">파일 주소 (HTTP 또는 HTTPS)</label>
+        <input id="dq-url" type="url" required spellcheck="false" aria-describedby="dq-save-status dq-prepare-status">
+        <button id="dq-save-as" class="sync-button sync-primary" type="submit" disabled>저장 위치 선택…</button>
+        <button id="dq-prepare-background" class="sync-button" type="button">닫아도 계속 받기…</button>
+      </form>
+      <p id="dq-prepare-status" class="sync-status" role="status"></p>
+      <p id="dq-save-status" class="sync-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="dq-active" class="sync-card" aria-labelledby="dq-title" hidden>
+      <h2 id="dq-title">받는 중인 파일</h2>
+      <p id="dq-summary" class="sync-muted"></p>
+      <ul id="dq-list" class="dq-list" aria-label="진행 중인 다운로드"></ul>
+    </section>
+
+    <section id="dq-stopped" class="sync-card" aria-labelledby="dq-stopped-title" hidden>
+      <h2 id="dq-stopped-title">중단된 다운로드</h2>
+      <label><input id="dq-show-restartable" type="checkbox" aria-controls="dq-stopped-list"> 처음부터 다시 받을 항목도 보기</label>
+      <p id="dq-stopped-summary" class="sync-muted" role="status" tabindex="-1"></p>
+      <p id="dq-stopped-scope" class="sync-muted" role="status"></p>
+      <ul id="dq-stopped-list" class="dq-list" aria-label="중단된 다운로드"></ul>
+      <div class="sync-actions"><button id="dq-stopped-more" class="sync-button" type="button" aria-controls="dq-stopped-list" hidden>이전 기록 더 보기</button></div>
+    </section>
+
+    <p id="dq-status" class="sync-status" role="status" aria-live="polite"></p>
+
+    <section id="dr-section" class="sync-card" aria-labelledby="dr-title" hidden>
+      <h2 id="dr-title">완료된 다운로드 기록 검색</h2>
+      <p class="sync-muted">파일 이름으로 이 프로필의 완료된 웹 다운로드 기록을 찾습니다. 경로와 주소는 표시하지 않으며, 파일을 열거나 지우지 않습니다.</p>
+      <form id="dr-form" class="sync-actions" role="search" aria-label="완료된 다운로드 기록 검색">
+        <label for="dr-query">파일 이름</label>
+        <input id="dr-query" type="search" maxlength="100" autocomplete="off" placeholder="비워 두면 최근 항목">
+        <button id="dr-submit" class="sync-button sync-primary" type="submit">검색</button>
+      </form>
+      <p id="dr-summary" class="sync-muted" role="status" aria-live="polite"></p>
+      <p id="dr-scope" class="sync-muted"></p>
+      <ul id="dr-list" class="dq-list" aria-label="완료된 다운로드 기록"></ul>
+      <div class="sync-actions"><button id="dr-more" class="sync-button" type="button" hidden>더 보기</button></div>
+      <p id="dr-status" class="sync-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="sync-card" aria-labelledby="dq-durable-title">
+      <h2 id="dq-durable-title">백그라운드 다운로드</h2>
+      <p class="sync-muted">직접 시작한 파일을 Windows가 백그라운드에서 받습니다. 브라우저를 닫았다가 다시 켜도 이어서 받습니다.</p>
+      <a id="dq-durable" class="sync-back" href="durable-downloads.html">브라우저를 닫아도 계속 받기</a>
+    </section>
+
+    <section class="sync-card" aria-labelledby="dq-history-title">
+      <h2 id="dq-history-title">받은 파일 목록</h2>
+      <p class="sync-muted">파일 열기와 전체 목록은 Chromium 다운로드 목록에서 확인합니다.</p>
+      <div class="sync-actions"><button id="dq-native" class="sync-button" type="button">Chromium 다운로드 목록 열기</button></div>
+    </section>
+  </main>
+  <script src="download-queue.js"></script>
+  <script src="download-records.js"></script>
+  <script src="download-handoff.js"></script>
+</body>
+</html>

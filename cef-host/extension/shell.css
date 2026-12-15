@@ -1,0 +1,54 @@
+:root {
+  --canvas: #ffffff;
+  --sidebar: #f1f5f9;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --ink: #111827;
+  --muted: #4b5563;
+  --line: #dbe3ec;
+  --line-strong: #c5d1df;
+  --hover: #e5ecf4;
+  --focus: #0f6b73;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --accent: #0f6b73;
+  --accent-ink: #ffffff;
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.06);
+  --shadow-pill: 0 1px 3px rgba(15, 23, 42, 0.07), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  --dur-press: 90ms;
+  --dur-fast: 120ms;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.5; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Buttons and rows of the pages that do not read ui.css (settings, tasks, routines; the import notice of the new tab) */
+.plain-button {
+  border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px; padding: 5px 14px;
+  transition: background var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press);
+}
+.plain-button:hover { background: var(--hover); }
+.plain-button:active:not(:disabled) { transform: scale(0.97); }
+.row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .plain-button { transition: none; }
+  .plain-button:active:not(:disabled) { transform: none; }
+}
+
+#app { height: 100%; }

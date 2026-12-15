@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Naru QA · 다운로드</title>
+<style>body{font:18px system-ui;line-height:1.65;max-width:850px;margin:40px auto;padding:20px}li{margin:24px 0}output{display:block;padding:16px;background:#eee;white-space:pre-wrap}code{overflow-wrap:anywhere}</style>
+</head><body>
+<h1>나루 다운로드 실제 시험</h1>
+<p>이 페이지는 loopback 서버가 전송하는 자료만 제공합니다. 성공·사용자 취소·실패 판정은 앱 UI와 저장 파일, 서버 기록을 함께 확인해야 합니다.</p>
+<output id="environment"></output>
+<ol>
+<li><a id="download-success" href="/download-small.txt">작은 파일 다운로드</a><br>완료 알림·실제 저장 경로·파일 내용 및 SHA-256을 확인하세요.</li>
+<li><a id="download-slow" href="/download-slow.txt">느린 파일 다운로드</a><br>8 MiB, 기본 약 64초. <strong>나루의 실제 다운로드 UI에서 취소</strong>한 다음 취소 상태·연결 종료·최종 파일 부재를 확인하세요. 서버 연결 종료만으로 사용자 취소를 입증할 수 없습니다.</li>
+<li><a id="download-abort" href="/download-abort.txt">서버가 전송 중 연결을 끊는 파일</a><br>8 MiB를 예고하고 64 KiB 뒤 중단합니다. 앱이 성공으로 표시하지 않아야 하며 사용자 취소와 구별하는지 확인하세요.</li>
+</ol>
+<p><a href="/__qa/status" target="_blank" rel="noopener">서버 측 전송 기록(JSON)</a> — 서버 기록은 브라우저 저장 성공을 증명하지 않습니다.</p>
+<p>기본 저장 UI가 표시되지 않는 경우 앱 다운로드 UI 계약이 먼저 필요합니다. 시험용 자료는 실행하지 말고 텍스트 파일로만 확인하세요.</p>
+<script>
+document.getElementById('environment').textContent = `URL: ${location.href}\nwindow.ipc: ${typeof window.ipc}\n콘텐츠 IPC 기대값: undefined`;
+</script>
+</body></html>

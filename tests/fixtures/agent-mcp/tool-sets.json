@@ -1,0 +1,10 @@
+[
+  {
+    "registered": ["inspect_tab", "list_tabs"],
+    "advertised": ["list_tabs", "inspect_tab"]
+  },
+  {
+    "registered": ["scroll", "click", "inspect_tab", "navigate", "fill", "open_tab", "list_tabs"],
+    "advertised": ["list_tabs", "inspect_tab", "open_tab", "navigate", "click", "fill", "scroll"]
+  }
+]

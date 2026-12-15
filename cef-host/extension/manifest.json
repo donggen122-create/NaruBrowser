@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "나루",
+  "short_name": "나루",
+  "version": "1.0.0",
+  "version_name": "1.0.0",
+  "description": "Naru built-in shell: new tab, side panel and the bridge to the Rust host.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA11uoUM2bCeqa7YhN020Fsin5MiPklkg/9QYE7I4qsEaQS+SAlLsMI+e5l/fZHj9mT2ySxqJGeu5q+Okg9CTADGvkxm47YRPr1umcHLq4IMRLd2rYV0wXCz+kPYTgfo3sGE2EMSP6P65QR2dpPFf37QWA69vHNHKjpmdfIT/i1cNnI3zvFnBmr42sNkaVwZVPMNBPISTipEITgwa1c3G9Qf0b7lMBRNg1WLPlECUvnm0lptgRwqGaspJonKB84/6c2FOlvyJTJaaOJcYXYwl8McAaLuje+bfeYZskSMODhOE/3mzWUBLPYQ/doRf5BfzL8HYYkn0rUvNQBJdfAGoJaQIDAQAB",
+  "incognito": "not_allowed",
+  "side_panel": { "default_path": "sidepanel.html" },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+Y" } },
+    "open-local-search": {
+      "suggested_key": { "windows": "Alt+Shift+F" },
+      "description": "내 탭·북마크·기록·대화 검색 열기"
+    },
+    "switch-to-previous-tab": {
+      "description": "직전 탭으로 전환"
+    },
+    "open-mini-chat": {
+      "description": "작은 대화 창 열기"
+    }
+  },
+  "background": { "service_worker": "background.js" },
+  "icons": { "128": "notification-icon.png" },
+  "action": { "default_title": "나루 옆 패널", "default_icon": "notification-icon.png" },
+  "permissions": ["sidePanel", "storage", "tabs", "tabGroups", "sessions", "search", "bookmarks", "history", "webNavigation", "notifications", "alarms", "declarativeNetRequest"],
+  "optional_permissions": ["management", "downloads"],
+  "host_permissions": ["https://naru-api.localhost/*"],
+  "sandbox": { "pages": ["visual-frame.html"] },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; frame-src 'self'",
+    "sandbox": "sandbox allow-scripts allow-forms; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; frame-src 'none'; base-uri 'none'"
+  }
+}

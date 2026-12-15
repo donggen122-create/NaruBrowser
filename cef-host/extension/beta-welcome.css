@@ -1,0 +1,52 @@
+.beta-welcome {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  text-align: start;
+}
+
+.beta-welcome h2, .beta-welcome p, .beta-account-note {
+  margin: 0;
+  text-wrap: pretty;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.beta-welcome h2 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-strong);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--track-heading);
+  text-wrap: balance;
+}
+
+.beta-welcome p, .beta-account-note {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.beta-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.beta-account-guide {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.beta-account-note a {
+  color: var(--link);
+  text-underline-offset: var(--space-1);
+}
+
+.beta-account-flow .ui-button {
+  justify-self: start;
+}

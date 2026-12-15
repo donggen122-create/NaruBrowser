@@ -1,0 +1,19 @@
+:root {
+  color-scheme: dark;
+  --canvas: #151b23;
+  --sidebar: #0f141a;
+  --surface: #1b232e;
+  --surface-subtle: #171f29;
+  --ink: #edf2f7;
+  --muted: #94a3b8;
+  --line: #232f3e;
+  --line-strong: #324256;
+  --hover: #1c2632;
+  --focus: #2dd4bf;
+  --danger: #f87171;
+  --danger-bg: #341a1a;
+  --accent: #2dd4bf;
+  --accent-ink: #061316;
+  --shadow-1: 0 0 0 1px rgba(148, 163, 184, 0.08), 0 8px 24px rgba(0, 0, 0, 0.38);
+  --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(148, 163, 184, 0.08);
+}

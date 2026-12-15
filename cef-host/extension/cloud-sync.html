@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>북마크 · 저장한 탭 그룹 · 새 탭 바로가기 · AI 저장 메모 전송 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="cloud-sync.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+  <main class="sync-page">
+    <header class="sync-header">
+      <a class="sync-back" href="settings.html">설정으로 돌아가기</a>
+      <h1>북마크 · 저장한 탭 그룹 · 새 탭 바로가기 · AI 저장 메모 전송</h1>
+      <p>나루 서버 계정을 연결해 선택한 항목을 보내거나 서버에 있는 사본을 이 기기로 가져올 수 있습니다.</p>
+    </header>
+
+    <section class="sync-card" aria-labelledby="server-title">
+      <h2 id="server-title">서버 연결</h2>
+      <div class="sync-fields">
+        <label>
+          서버 주소
+          <input id="sync-endpoint" type="text" inputmode="url" placeholder="https://sync.example.com" autocomplete="off" spellcheck="false" maxlength="512">
+        </label>
+        <label>
+          계정 ID
+          <input id="sync-account" type="text" autocomplete="off" spellcheck="false" maxlength="64">
+        </label>
+        <label>
+          객체 ID
+          <input id="sync-object" type="text" value="naru-bookmark" autocomplete="off" spellcheck="false" maxlength="64">
+        </label>
+        <label>
+          기기 토큰
+          <input id="sync-token" type="password" autocomplete="off" spellcheck="false" maxlength="108" aria-describedby="token-help">
+        </label>
+      </div>
+      <p id="token-help" class="sync-muted">서버에 등록된 기기의 토큰을 입력하거나 이 프로필에 저장한 토큰을 사용하세요. 이 입력란은 화면을 닫으면 비워집니다.</p>
+      <div id="sync-credential" class="sync-remember" role="group" aria-labelledby="sync-credential-title" hidden>
+        <p id="sync-credential-title"><strong>기기 토큰 저장</strong></p>
+        <p class="sync-muted">Windows가 이 프로필에 저장한 토큰을 보호합니다. 같은 서버와 계정에서 ‘저장된 기기 토큰 사용’을 눌러 불러올 수 있습니다.</p>
+        <p id="sync-credential-status" class="sync-muted" role="status" aria-live="polite"></p>
+        <p id="sync-credential-current" class="sync-muted" aria-live="polite"></p>
+        <div class="sync-actions">
+          <button id="sync-credential-check" class="sync-button" type="button" disabled>저장 상태 확인</button>
+          <button id="sync-credential-save" class="sync-button" type="button" disabled>입력한 기기 토큰 저장</button>
+          <button id="sync-credential-use" class="sync-button" type="button" disabled>저장된 기기 토큰 사용</button>
+          <button id="sync-credential-forget" class="sync-button sync-danger" type="button" disabled>저장된 기기 토큰 잊기</button>
+        </div>
+        <div id="sync-credential-review" class="sync-confirm" role="group" aria-labelledby="sync-credential-review-title" hidden>
+          <p><strong id="sync-credential-review-title"></strong></p>
+          <p id="sync-credential-review-target" class="sync-address"></p>
+          <p id="sync-credential-review-note"></p>
+          <div class="sync-actions">
+            <button id="sync-credential-confirm" class="sync-button" type="button" disabled>확인</button>
+            <button id="sync-credential-cancel" class="sync-button" type="button" disabled>취소</button>
+          </div>
+        </div>
+      </div>
+      <div id="sync-auto" class="sync-remember" role="group" aria-labelledby="sync-auto-title" hidden>
+        <h3 id="sync-auto-title" class="sync-subtitle">서버 변경 자동 확인</h3>
+        <p class="sync-muted">나루가 실행 중이면 2분 간격으로 변경을 확인합니다. 계정이나 변경이 많으면 다음 확인에서 이어갑니다. 연결한 북마크와 저장 그룹은 이 기기에 반영하고, 양쪽에서 수정한 사본은 비교할 때까지 보존합니다. 이 기기에서 수정한 내용은 직접 검토한 뒤 보낼 수 있습니다.</p>
+        <p id="sync-auto-status" role="status" aria-live="polite"></p>
+        <p id="sync-auto-result" class="sync-muted" role="status"></p>
+        <ul id="sync-auto-reviews" class="sync-outbox-list" aria-label="비교할 사본" hidden></ul>
+        <div class="sync-actions">
+          <button id="sync-auto-check" class="sync-button" type="button" disabled>자동 확인 상태 보기</button>
+          <button id="sync-auto-receive" class="sync-button" type="button" aria-controls="sync-auto-result sync-auto-reviews" disabled>이 계정의 변경 지금 확인</button>
+          <button id="sync-auto-enable" class="sync-button" type="button" disabled>이 계정 자동 확인 켜기</button>
+          <button id="sync-auto-disable" class="sync-button" type="button" disabled>자동 확인 끄기</button>
+        </div>
+      </div>
+      <div id="sync-remember" class="sync-remember" role="group" aria-labelledby="remember-title" hidden>
+        <p id="remember-title"><strong>연결 기억하기</strong></p>
+        <p id="sync-remember-summary" class="sync-muted" aria-live="polite"></p>
+        <label class="sync-check">
+          <input id="sync-remember-consent" type="checkbox" disabled>
+          연결 기억하기는 이 프로필에 서버 주소와 계정 ID만 저장합니다. 서버에는 요청하지 않습니다.
+        </label>
+        <div class="sync-actions">
+          <button id="sync-remember-save" class="sync-button" type="button" disabled>현재 연결 기억</button>
+          <button id="sync-remember-use" class="sync-button" type="button" disabled>저장된 연결 사용</button>
+          <button id="sync-remember-forget" class="sync-button sync-danger" type="button" disabled>저장된 연결 잊기</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sync-card" id="sync-memories" aria-labelledby="sync-memories-title">
+      <h2 id="sync-memories-title">AI 저장 메모 전송</h2>
+      <p class="sync-muted">직접 저장한 메모를 하나씩 비교하고, 선택한 메모의 본문을 보내거나 가져옵니다. 새로 가져온 메모는 꺼진 상태로 저장됩니다.</p>
+      <div class="sync-actions">
+        <button id="sync-memories-reload" class="sync-button sync-primary" type="button" disabled>저장 메모 목록 읽기</button>
+      </div>
+      <p id="sync-memories-status" class="sync-status" role="status" aria-live="polite"></p>
+      <div id="sync-memories-review" class="sync-confirm" role="group" aria-labelledby="sync-memories-review-title" hidden>
+        <p><strong id="sync-memories-review-title" tabindex="-1">저장 메모 비교</strong></p>
+        <p id="sync-memories-target" class="sync-muted sync-address"></p>
+        <div class="sync-copies">
+          <div class="sync-memory-copy">
+            <h3 class="sync-subtitle">이 기기</h3>
+            <p id="sync-memories-local-text" class="sync-memory-text"></p>
+            <p id="sync-memories-local-state" class="sync-muted"></p>
+          </div>
+          <div class="sync-memory-copy">
+            <h3 class="sync-subtitle">서버 사본</h3>
+            <p id="sync-memories-remote-text" class="sync-memory-text"></p>
+          </div>
+        </div>
+        <div id="sync-memories-directions" class="sync-actions">
+          <button id="sync-memories-upload" class="sync-button" type="button">서버에 보내기</button>
+          <button id="sync-memories-receive" class="sync-button" type="button">이 기기로 가져오기</button>
+          <button id="sync-memories-delete" class="sync-button sync-danger" type="button">서버 사본 삭제</button>
+          <button id="sync-memories-close" class="sync-button" type="button">닫기</button>
+        </div>
+        <div id="sync-memories-confirmation" class="sync-confirm" role="group" aria-label="저장 메모 전송 확인" hidden>
+          <p id="sync-memories-note"></p>
+          <div class="sync-actions">
+            <button id="sync-memories-confirm" class="sync-button" type="button" aria-describedby="sync-memories-note" disabled>확인</button>
+            <button id="sync-memories-cancel" class="sync-button" type="button">취소</button>
+          </div>
+        </div>
+      </div>
+      <ul id="sync-memories-list" class="sync-outbox-list" aria-label="저장 메모와 서버 사본 목록"></ul>
+    </section>
+
+    <section class="sync-card" id="sync-changes" aria-labelledby="sync-changes-title">
+      <h2 id="sync-changes-title">서버에서 바뀐 사본</h2>
+      <p class="sync-muted">북마크·폴더·저장된 탭 그룹·새 탭 바로가기의 변경과 삭제를 확인합니다. 바로가기 목록은 버전과 삭제 여부를 표시합니다. 서버 사본을 열면 제목과 주소를 미리 보고 가져올 수 있습니다. 연결된 북마크와 저장 그룹은 함께 갱신됩니다.</p>
+      <div class="sync-actions">
+        <button id="sync-changes-fetch" type="button" class="sync-button sync-primary" disabled>새 변경 확인</button>
+        <button id="sync-changes-local" type="button" class="sync-button" disabled>저장된 목록 보기</button>
+        <button id="sync-changes-seen" type="button" class="sync-button" disabled>목록 전체 읽음</button>
+      </div>
+      <p id="sync-changes-status" class="sync-status" role="status" aria-live="polite"></p>
+      <label class="sync-check" id="sync-changes-filter" hidden><input id="sync-changes-history" type="checkbox">읽은 변경도 표시</label>
+      <ul id="sync-changes-list" class="sync-outbox-list" aria-label="서버 사본 변경 목록"></ul>
+      <button id="sync-changes-more" type="button" class="sync-button" hidden>목록 더 보기</button>
+      <button id="sync-changes-reset" type="button" class="sync-button" hidden>이 계정의 조회 기록 지우기</button>
+      <div id="sync-changes-reset-box" class="sync-confirm" role="group" aria-label="조회 기록 삭제 확인" hidden>
+        <p>이 프로필에 저장된 변경 목록과 읽은 위치를 지웁니다. 다음 확인은 처음부터 시작합니다. 북마크·탭 그룹·새 탭 바로가기는 보존됩니다.</p>
+        <button id="sync-changes-reset-yes" type="button" class="sync-button sync-danger">조회 기록 지우기</button>
+        <button id="sync-changes-reset-no" type="button" class="sync-button">취소</button>
+      </div>
+    </section>
+
+    <section class="sync-card" id="sync-follows" aria-labelledby="sync-follow-title">
+      <h2 id="sync-follow-title">계속 받아보는 북마크</h2>
+      <p class="sync-muted">위 객체 ID의 서버 사본을 이 기기의 북마크와 연결합니다. 새 변경을 확인하면 제목과 주소가 갱신됩니다. 양쪽에서 수정했거나 서버 사본이 삭제되면 먼저 비교할 수 있습니다.</p>
+      <div class="sync-actions">
+        <button id="sync-follow-prepare" type="button" class="sync-button" disabled>연결할 북마크 확인</button>
+        <button id="sync-follow-show" type="button" class="sync-button" disabled>이 계정의 연결 목록</button>
+      </div>
+      <div id="sync-follow-binding" class="sync-confirm" role="group" aria-label="북마크 연결 확인" hidden>
+        <p id="sync-follow-server" class="sync-address"></p>
+        <label>연결할 로컬 북마크<select id="sync-follow-select"></select></label>
+        <div class="sync-actions">
+          <button id="sync-follow-add" type="button" class="sync-button" hidden>북마크바에 추가</button>
+          <button id="sync-follow-confirm" type="button" class="sync-button sync-primary" disabled>선택한 북마크 연결</button>
+          <button id="sync-follow-cancel" type="button" class="sync-button">취소</button>
+        </div>
+      </div>
+      <ul id="sync-follow-list" class="sync-outbox-list" aria-label="연결된 북마크"></ul>
+      <div id="sync-follow-comparison" class="sync-confirm" role="group" aria-labelledby="sync-follow-detail" hidden>
+        <p><strong id="sync-follow-detail" tabindex="-1"></strong></p>
+        <p id="sync-follow-local-copy" class="sync-address"></p>
+        <p id="sync-follow-remote-copy" class="sync-address"></p>
+        <div class="sync-actions">
+          <button id="sync-follow-recover" type="button" class="sync-button sync-primary" aria-controls="sync-follow-binding" hidden>기기에 북마크 다시 연결…</button>
+          <button id="sync-follow-use-server" type="button" class="sync-button sync-primary" hidden>서버 내용으로 기기 사본 교체</button>
+          <button id="sync-follow-merge" type="button" class="sync-button" aria-controls="sync-follow-publish-box" hidden>제목과 주소 합치기…</button>
+          <button id="sync-follow-publish" type="button" class="sync-button" aria-controls="sync-follow-publish-box" hidden>기기 내용을 서버에 보내기</button>
+          <button id="sync-follow-delete-local" type="button" class="sync-button sync-danger" hidden>이 기기에서도 삭제</button>
+          <button id="sync-follow-keep-local" type="button" class="sync-button">기기 사본 유지 · 연결 해제</button>
+          <button id="sync-follow-close" type="button" class="sync-button">닫기</button>
+        </div>
+        <div id="sync-follow-publish-box" class="sync-confirm" role="group" aria-label="북마크 저장 내용 확인" hidden>
+          <div id="sync-follow-merge-fields" class="sync-fields" hidden>
+            <div id="sync-follow-merge-title-row" hidden>
+              <label for="sync-follow-merge-title">사용할 제목</label>
+              <select id="sync-follow-merge-title"><option value="">선택하세요</option><option value="local">기기</option><option value="remote">서버</option></select>
+            </div>
+            <div id="sync-follow-merge-url-row" hidden>
+              <label for="sync-follow-merge-url">사용할 주소</label>
+              <select id="sync-follow-merge-url"><option value="">선택하세요</option><option value="local">기기</option><option value="remote">서버</option></select>
+            </div>
+          </div>
+          <p id="sync-follow-publish-note" role="status" class="sync-address"></p>
+          <button id="sync-follow-publish-confirm" type="button" class="sync-button sync-primary">이 내용으로 서버 사본 교체</button>
+          <button id="sync-follow-publish-cancel" type="button" class="sync-button">취소</button>
+        </div>
+      </div>
+      <p id="sync-follow-status" class="sync-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="sync-card" id="sync-shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">새 탭 바로가기 전송</h2>
+      <p class="sync-muted">같은 서버와 계정으로 여러 프로필에서 ‘내 바로가기’를 옮길 수 있습니다. 서버에는 제목과 전체 웹 주소가 순서대로 저장됩니다. 프로필에는 아직 없는 주소를 최대 12개까지 추가합니다.</p>
+      <div class="sync-actions">
+        <button id="sync-shortcuts-upload" class="sync-button sync-primary" type="button" disabled>보낼 바로가기 미리 보기</button>
+        <button id="sync-shortcuts-queue-upload" class="sync-button" type="button" aria-controls="sync-outbox-preview" disabled>나중에 보내기</button>
+        <button id="sync-shortcuts-read" class="sync-button" type="button" disabled>서버 사본 미리 보기</button>
+        <button id="sync-shortcuts-delete" class="sync-button sync-danger" type="button" disabled>서버 사본 삭제</button>
+      </div>
+      <div id="sync-shortcuts-preview" class="sync-confirm" role="group" aria-labelledby="sync-shortcuts-preview-title" hidden>
+        <p><strong id="sync-shortcuts-preview-title" tabindex="-1"></strong></p>
+        <p id="sync-shortcuts-preview-account" class="sync-muted sync-address"></p>
+        <ol id="sync-shortcuts-preview-links" class="sync-group-urls" aria-label="바로가기 제목과 웹 주소"></ol>
+        <p id="sync-shortcuts-preview-note"></p>
+        <div class="sync-actions">
+          <button id="sync-shortcuts-confirm" class="sync-button sync-primary" type="button" disabled>확인</button>
+          <button id="sync-shortcuts-queue-delete" class="sync-button" type="button" aria-controls="sync-outbox-preview" hidden disabled>삭제 예약</button>
+          <button id="sync-shortcuts-cancel" class="sync-button" type="button" disabled>취소</button>
+        </div>
+      </div>
+      <p id="sync-shortcuts-status" class="sync-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="sync-card" aria-labelledby="copies-title">
+      <h2 id="copies-title">서버에 있는 사본 찾기</h2>
+      <p id="sync-copies-summary" class="sync-muted" aria-live="polite"></p>
+      <div class="sync-actions">
+        <button id="sync-copies-list" class="sync-button" type="button" disabled>서버 사본 목록 보기</button>
+      </div>
+      <div id="sync-copies" class="sync-copy-list" role="group" aria-labelledby="copies-title"></div>
+      <div class="sync-actions">
+        <button id="sync-copies-more" class="sync-button" type="button" hidden>더 보기</button>
+      </div>
+    </section>
+
+    <div class="sync-copies">
+      <section class="sync-card sync-copy" aria-labelledby="local-title">
+        <h2 id="local-title">이 기기</h2>
+        <label>
+          올릴 북마크
+          <select id="sync-bookmarks" disabled>
+            <option value="">북마크를 읽는 중입니다</option>
+          </select>
+        </label>
+        <p id="sync-local-address" class="sync-address sync-muted" hidden></p>
+        <div class="sync-actions">
+          <button id="sync-upload" class="sync-button sync-primary" type="button" disabled>서버에 올리기</button>
+          <button id="sync-outbox-bookmark" class="sync-button" type="button" aria-controls="sync-outbox-preview" disabled>나중에 보내기</button>
+        </div>
+      </section>
+
+      <section class="sync-card sync-copy" aria-labelledby="remote-title">
+        <h2 id="remote-title">서버 사본</h2>
+        <p id="sync-remote-summary" class="sync-muted">서버에서 읽어온 사본이 여기에 표시됩니다.</p>
+        <p id="sync-remote-address" class="sync-address sync-muted" hidden></p>
+        <div class="sync-actions">
+          <button id="sync-read" class="sync-button" type="button" disabled>서버 버전 읽기</button>
+          <button id="sync-save" class="sync-button" type="button" disabled>이 기기에 추가</button>
+          <button id="sync-delete" class="sync-button sync-danger" type="button" disabled>서버 사본 삭제</button>
+          <button id="sync-outbox-delete" class="sync-button" type="button" aria-controls="sync-outbox-preview" disabled>삭제 예약</button>
+        </div>
+        <div id="sync-delete-confirm" class="sync-confirm" role="group" aria-labelledby="delete-title" hidden>
+          <p id="delete-title"><strong>서버 사본을 삭제할까요?</strong></p>
+          <p id="sync-delete-note"></p>
+          <div class="sync-actions">
+            <button id="sync-delete-yes" class="sync-button sync-danger" type="button" disabled>서버 사본 삭제 확인</button>
+            <button id="sync-delete-no" class="sync-button" type="button" disabled>취소</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="sync-card" aria-labelledby="folder-title">
+      <h2 id="folder-title">폴더 동기화</h2>
+      <p class="sync-muted">선택한 폴더 하나의 구조와 순서, 북마크 제목과 주소를 한 객체로 올립니다. 객체 ID는 위의 북마크 사본과 다른 값을 쓰세요. 폴더는 최대 5단계, 항목 200개, 약 40KB까지 가능합니다.</p>
+      <label>
+        올릴 폴더
+        <select id="sync-folders" aria-describedby="sync-folder-summary" disabled>
+          <option value="">폴더를 읽는 중입니다</option>
+        </select>
+      </label>
+      <p id="sync-folder-summary" class="sync-muted"></p>
+      <div class="sync-actions">
+        <button id="sync-folder-upload" class="sync-button sync-primary" type="button" disabled>폴더를 서버에 올리기</button>
+        <button id="sync-outbox-folder" class="sync-button" type="button" aria-controls="sync-outbox-preview" disabled>나중에 보내기</button>
+        <button id="sync-folder-import" class="sync-button" type="button" disabled>서버 폴더를 북마크바에 추가</button>
+      </div>
+    </section>
+
+    <section class="sync-card" id="sync-outbox" aria-labelledby="sync-outbox-title">
+      <h2 id="sync-outbox-title">전송 대기열</h2>
+      <p class="sync-muted">예약한 북마크·폴더·탭 그룹·새 탭 바로가기는 서버에 연결되면 전송하거나 지정한 버전의 서버 사본을 삭제합니다.</p>
+      <div id="sync-outbox-preview" class="sync-confirm" role="group" aria-labelledby="sync-outbox-preview-title" hidden>
+        <p><strong id="sync-outbox-preview-title" tabindex="-1"></strong></p>
+        <p id="sync-outbox-preview-target" class="sync-address"></p>
+        <p id="sync-outbox-preview-version"></p>
+        <ul id="sync-outbox-preview-content" class="sync-outbox-content" aria-label="예약할 사본의 제목과 웹 주소"></ul>
+        <p id="sync-outbox-preview-excluded" class="sync-muted" hidden></p>
+        <p>승인하면 Windows DPAPI로 전송 자료와 기기 토큰을 암호화해 이 프로필의 대기열에 임시 저장합니다.</p>
+        <div class="sync-actions">
+          <button id="sync-outbox-confirm" class="sync-button sync-primary" type="button" disabled>예약 확인</button>
+          <button id="sync-outbox-cancel" class="sync-button" type="button" disabled>취소</button>
+        </div>
+      </div>
+      <div class="sync-actions">
+        <button id="sync-outbox-refresh" class="sync-button" type="button" aria-controls="sync-outbox-list" disabled>대기열 새로고침</button>
+      </div>
+      <p id="sync-outbox-status" class="sync-status" role="status" aria-live="polite" tabindex="-1"></p>
+      <ul id="sync-outbox-list" class="sync-outbox-list" aria-label="예약 작업"></ul>
+    </section>
+
+    <section class="sync-card" id="sync-group" aria-labelledby="group-title">
+      <h2 id="group-title">저장한 탭 그룹 전송</h2>
+      <p class="sync-muted">보내는 기기에서 저장 그룹과 전송 ID를 고르세요. 받는 기기에서 같은 서버·계정과 전송 ID를 입력하면 그룹의 이름·색과 웹 주소를 확인하고 저장할 수 있습니다.</p>
+      <label>
+        전송 ID (두 기기에서 같은 값, 영문 소문자·숫자·붙임표 3~40자)
+        <input id="sync-group-id" type="text" placeholder="my-reading-list" autocomplete="off" spellcheck="false" maxlength="40">
+      </label>
+      <div class="sync-actions">
+        <button id="sync-group-find" class="sync-button" type="button" disabled>서버의 저장 그룹 찾기</button>
+      </div>
+      <p id="sync-group-found-summary" class="sync-muted" aria-live="polite"></p>
+      <div id="sync-group-found" class="sync-copy-list" role="group" aria-label="서버의 저장 그룹 목록"></div>
+      <div class="sync-actions">
+        <button id="sync-group-found-more" class="sync-button" type="button" hidden>더 보기</button>
+      </div>
+      <h3 class="sync-subtitle">보내기</h3>
+      <label>
+        올릴 저장 그룹
+        <select id="sync-group-select" aria-describedby="sync-group-local-summary" disabled>
+          <option value="">저장된 탭 그룹을 읽는 중입니다</option>
+        </select>
+      </label>
+      <p id="sync-group-local-summary" class="sync-muted"></p>
+      <div class="sync-actions">
+        <button id="sync-group-upload-preview" class="sync-button" type="button" disabled>서버 버전 확인 · 올릴 내용 보기</button>
+        <button id="sync-group-queue-upload" class="sync-button" type="button" aria-controls="sync-outbox-preview" disabled>나중에 보내기</button>
+        <button id="sync-group-refresh" class="sync-button" type="button" disabled>저장 목록 새로 보기</button>
+      </div>
+      <h3 class="sync-subtitle">받기</h3>
+      <div class="sync-actions">
+        <button id="sync-group-read" class="sync-button" type="button" disabled>서버에서 읽어 미리 보기</button>
+      </div>
+      <div id="sync-group-preview" class="sync-confirm" role="group" aria-labelledby="sync-group-preview-title" hidden>
+        <p><strong id="sync-group-preview-title"></strong></p>
+        <p id="sync-group-preview-meta"></p>
+        <ol id="sync-group-preview-urls" class="sync-group-urls" aria-label="웹 주소 목록"></ol>
+        <p id="sync-group-preview-note"></p>
+        <div class="sync-actions">
+          <button id="sync-group-confirm" class="sync-button sync-primary" type="button" disabled>확인</button>
+          <button id="sync-group-cancel" class="sync-button" type="button" disabled>취소</button>
+          <button id="sync-group-delete" class="sync-button sync-danger" type="button" aria-describedby="sync-group-preview-note" hidden disabled>서버 사본 삭제</button>
+          <button id="sync-group-queue-delete" class="sync-button" type="button" aria-controls="sync-outbox-preview" hidden disabled>삭제 예약</button>
+        </div>
+        <div id="sync-group-delete-confirm" class="sync-confirm" role="group" aria-labelledby="sync-group-delete-title" hidden>
+          <p><strong id="sync-group-delete-title">이 서버 사본을 삭제할까요?</strong></p>
+          <p id="sync-group-delete-note"></p>
+          <div class="sync-actions">
+            <button id="sync-group-delete-yes" class="sync-button sync-danger" type="button" disabled>서버 사본 삭제 확인</button>
+            <button id="sync-group-delete-no" class="sync-button" type="button" disabled>삭제 취소</button>
+          </div>
+        </div>
+      </div>
+      <p id="sync-group-status" class="sync-status" role="status" aria-live="polite"></p>
+      <h3 class="sync-subtitle">그룹 변경 계속 받기</h3>
+      <p class="sync-muted">위에서 같은 내용의 저장 그룹과 전송 ID를 고른 뒤 연결하세요. 새 변경을 확인하면 이 기기의 저장 그룹에 반영됩니다.</p>
+      <div class="sync-actions">
+        <button id="sync-group-follow-prepare" class="sync-button" type="button" disabled>선택한 그룹 연결 검토</button>
+        <button id="sync-group-follow-show" class="sync-button" type="button" disabled>이 계정의 연결 목록</button>
+      </div>
+      <ul id="sync-group-follow-list" class="sync-outbox-list" aria-label="연결한 저장 그룹"></ul>
+      <div id="sync-group-follow-panel" class="sync-confirm" role="group" aria-labelledby="sync-group-follow-heading" hidden>
+        <h4 id="sync-group-follow-heading" tabindex="-1"></h4>
+        <p id="sync-group-follow-target" class="sync-address"></p>
+        <p id="sync-group-follow-local"></p>
+        <ol id="sync-group-follow-local-urls" class="sync-group-urls" aria-label="기기에 저장한 탭 순서"></ol>
+        <p id="sync-group-follow-remote"></p>
+        <ol id="sync-group-follow-remote-urls" class="sync-group-urls" aria-label="서버에 저장한 탭 순서"></ol>
+        <section id="sync-group-follow-merge-editor" aria-labelledby="sync-group-follow-merge-heading" hidden>
+          <h4 id="sync-group-follow-merge-heading" tabindex="-1">합칠 내용</h4>
+          <div id="sync-group-follow-merge-fields" class="sync-fields"></div>
+          <p id="sync-group-follow-merge-summary" role="status"></p>
+          <ol id="sync-group-follow-merge-urls" class="sync-group-urls" aria-label="합친 뒤의 탭 순서"></ol>
+        </section>
+        <div class="sync-actions">
+          <button id="sync-group-follow-bind" class="sync-button sync-primary" type="button" hidden>선택한 저장 그룹 연결</button>
+          <button id="sync-group-follow-server" class="sync-button" type="button" hidden>서버 내용으로 저장 그룹 교체</button>
+          <button id="sync-group-follow-merge" class="sync-button" type="button" hidden>양쪽 변경 합치기…</button>
+          <button id="sync-group-follow-merge-save" class="sync-button sync-primary" type="button" hidden>합친 내용을 기기와 서버에 저장</button>
+          <button id="sync-group-follow-merge-cancel" class="sync-button" type="button" hidden>비교로 돌아가기</button>
+          <button id="sync-group-follow-publish" class="sync-button" type="button" hidden>기기 그룹을 서버에 보내기</button>
+          <button id="sync-group-follow-confirm" class="sync-button sync-primary" type="button" hidden>이 내용으로 서버 그룹 교체</button>
+          <button id="sync-group-follow-delete" class="sync-button sync-danger" type="button" hidden>기기의 저장 그룹도 삭제</button>
+          <button id="sync-group-follow-keep" class="sync-button" type="button" hidden>기기 그룹 유지하고 연결 해제</button>
+          <button id="sync-group-follow-close" class="sync-button" type="button">닫기</button>
+        </div>
+      </div>
+      <p id="sync-group-follow-status" class="sync-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <aside id="sync-conflict" class="sync-card sync-conflict" aria-labelledby="conflict-title" hidden>
+      <h2 id="conflict-title">서버 버전이 달라졌습니다</h2>
+      <p id="sync-conflict-note"></p>
+      <p>서버 사본은 그대로 남아 있습니다. 서버 버전을 읽어 확인하거나 객체 ID를 바꿔 별도 사본을 올릴 수 있습니다.</p>
+    </aside>
+    <p id="sync-status" class="sync-status" role="status" aria-live="polite"></p>
+  </main>
+  <script src="naru-api.js"></script>
+  <script src="bookmark-outbox.js"></script>
+  <script src="cloud-sync.js"></script>
+  <script src="sync-credential.js"></script>
+  <script src="memory-sync.js"></script>
+  <script src="auto-sync-settings.js"></script>
+  <script src="saved-tab-groups.js"></script>
+  <script src="group-sync.js"></script>
+  <script src="group-follow-store.js"></script>
+  <script src="group-follow.js"></script>
+  <script src="newtab-suggestions.js"></script>
+  <script src="newtab-shortcuts.js"></script>
+  <script src="shortcut-sync.js"></script>
+  <script src="bookmark-follow-store.js"></script>
+  <script src="bookmark-follow.js"></script>
+  <script src="sync-merkle.js"></script>
+  <script src="sync-changes.js"></script>
+</body>
+</html>

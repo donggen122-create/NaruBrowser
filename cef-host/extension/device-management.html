@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>내 기기 관리 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="ui-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="device-management.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+<main>
+  <h1>내 기기 관리</h1>
+  <p class="note">내 나루 서버 계정에 기기를 등록하고, 더 쓰지 않는 기기를 골라 폐기합니다. 입력한 비밀값과 발급한 토큰은 이 화면에만 남으며 연결을 해제하거나 페이지를 떠나면 지워집니다.</p>
+  <form id="connect-form" autocomplete="off">
+    <fieldset id="connection-inputs">
+      <legend>서버 연결</legend>
+      <label>서버 주소<input id="endpoint" type="url" placeholder="https://naru.example" autocomplete="off" required></label>
+      <label>계정 ID<input id="account" maxlength="64" autocomplete="off" spellcheck="false" required></label>
+      <label id="admin-secret-field">계정 관리자 비밀값<input id="secret" type="password" autocomplete="off" spellcheck="false" required></label>
+    </fieldset>
+    <div id="connection-actions" class="actions"><button id="connect" type="submit">연결하고 기기 목록 보기</button><button id="disconnect" type="button">연결 해제</button><button id="account-create-start" type="button" aria-controls="account-create-section">첫 계정 만들기</button><button id="account-recover-start" type="button" aria-controls="account-create-section">복구 키로 계정 복구</button><span id="connected" role="status"></span></div>
+  </form>
+  <section id="account-create-section" aria-labelledby="account-create-title" hidden>
+    <h2 id="account-create-title">첫 계정 만들기</h2>
+    <form id="account-create-form" autocomplete="off">
+      <label><span id="account-access-initial-label">초기 설정 비밀</span><input id="account-create-bootstrap" type="password" autocomplete="off" spellcheck="false" aria-describedby="account-create-bootstrap-help" required></label>
+      <p id="account-create-bootstrap-help" class="note field-note">위에 서버 주소와 만들 계정 ID를 입력한 뒤, 서버 시작 때 받은 초기 설정 비밀을 입력하세요.</p>
+      <div class="actions"><button id="account-create-review" type="submit">계정 정보 확인</button></div>
+    </form>
+    <div id="account-create-review-section" class="review-box" hidden>
+      <h3 id="account-access-review-title">이 계정을 만들까요?</h3>
+      <dl>
+        <dt>서버</dt><dd id="account-create-review-server"></dd>
+        <dt>계정 ID</dt><dd id="account-create-review-account"></dd>
+      </dl>
+      <p id="account-recover-effects" class="note" hidden>복구하면 기존 관리자 비밀값과 복구 키가 무효가 됩니다. 등록된 기기와 계정 데이터는 그대로 유지됩니다.</p>
+      <p id="account-create-retry-note" class="note" hidden>재시도하면 앞서 보낸 요청을 그대로 다시 보냅니다. 지금 취소하면 이미 만들어졌을 수 있는 계정의 관리자 비밀값을 이 화면에서 복구할 수 없습니다.</p>
+      <div class="actions"><button id="account-create-confirm" type="button">이 계정 만들기</button></div>
+    </div>
+    <div id="account-create-output" class="review-box" hidden>
+      <h3>발급된 관리자 비밀값</h3>
+      <p class="note">이 계정에 다시 연결하거나 기기를 관리할 때 이 비밀값을 사용합니다. 먼저 표시하거나 복사해 안전한 곳에 보관하세요. 이 화면을 닫거나 계정에 연결하면 여기서 다시 볼 수 없습니다.</p>
+      <p id="account-recover-next" class="note" hidden>계정에 연결한 뒤 복구 키 관리에서 새 복구 키를 발급해 보관하세요.</p>
+      <label id="account-create-secret-field" hidden>관리자 비밀값<input id="account-create-secret" type="text" readonly autocomplete="off" spellcheck="false"></label>
+      <div class="actions"><button id="account-create-reveal" type="button">비밀값 표시</button><button id="account-create-copy" type="button">비밀값 복사</button><button id="account-create-connect" type="button">보관하고 이 계정에 연결</button></div>
+    </div>
+    <div class="actions"><button id="account-create-cancel" type="button">취소</button></div>
+    <p id="account-create-status" role="status"></p>
+    <p id="account-create-error" role="alert"></p>
+  </section>
+  <section id="recovery-key-section" aria-label="복구 키 관리" hidden>
+    <button id="recovery-key-manage" type="button" aria-controls="recovery-key-panel">복구 키 관리</button>
+    <div id="recovery-key-panel" hidden>
+      <h2>복구 키 관리</h2>
+      <p class="note">관리자 비밀값을 잃어버렸을 때 복구 키로 계정에 다시 접근할 수 있습니다.</p>
+      <p id="recovery-key-summary" role="status"></p>
+      <div class="actions"><button id="recovery-key-read" type="button">상태 다시 확인</button><button id="recovery-key-review" type="button">복구 키 발급 확인</button></div>
+      <div id="recovery-key-review-section" class="review-box" hidden>
+        <h3>새 복구 키를 발급할까요?</h3>
+        <dl>
+          <dt>서버</dt><dd id="recovery-key-review-server"></dd>
+          <dt>계정 ID</dt><dd id="recovery-key-review-account"></dd>
+        </dl>
+        <p class="note">새 복구 키가 발급되면 기존 복구 키는 즉시 무효가 됩니다.</p>
+        <p id="recovery-key-retry-note" class="note" hidden>재시도하면 앞서 보낸 요청을 그대로 다시 보냅니다. 지금 취소하면 이미 발급됐을 수 있는 키를 이 화면에서 복구할 수 없습니다.</p>
+        <div class="actions"><button id="recovery-key-confirm" type="button">새 복구 키 발급</button><button id="recovery-key-cancel" type="button">취소</button></div>
+      </div>
+      <div id="recovery-key-output" class="review-box" hidden>
+        <h3>발급된 복구 키</h3>
+        <p class="note">관리자 비밀값과 별도로 안전한 곳에 보관하세요. 키를 지우거나 연결을 해제하면 여기서 다시 볼 수 없습니다.</p>
+        <label id="recovery-key-secret-field" hidden>복구 키<input id="recovery-key-secret" type="text" readonly autocomplete="off" spellcheck="false"></label>
+        <div class="actions"><button id="recovery-key-reveal" type="button">복구 키 표시</button><button id="recovery-key-copy" type="button">복구 키 복사</button><button id="recovery-key-clear" type="button">복구 키 지우기</button></div>
+      </div>
+      <p id="recovery-key-status" role="status"></p>
+      <p id="recovery-key-error" role="alert"></p>
+    </div>
+  </section>
+  <section id="register-section" aria-labelledby="register-title" hidden>
+    <h2 id="register-title">새 기기 등록</h2>
+    <form id="register-form" autocomplete="off">
+      <fieldset id="register-inputs">
+        <legend class="sr-only">등록할 기기 정보</legend>
+        <label>기기 ID<input id="register-id" autocomplete="off" spellcheck="false" aria-describedby="register-id-help" required></label>
+        <p id="register-id-help" class="note field-note">영문, 숫자, 밑줄, 붙임표를 사용해 1~64자로 입력하세요.</p>
+        <label>기기 이름<input id="register-label" autocomplete="off" aria-describedby="register-label-help" required></label>
+        <p id="register-label-help" class="note field-note">UTF-8 기준 80바이트까지 입력할 수 있습니다. 한글 한 글자는 보통 3바이트입니다.</p>
+        <div class="actions"><button id="register-review" type="submit">등록 내용 확인</button></div>
+      </fieldset>
+    </form>
+    <div id="register-review-section" class="review-box" hidden>
+      <h3>이 기기를 등록할까요?</h3>
+      <dl>
+        <dt>서버</dt><dd id="register-review-server"></dd>
+        <dt>계정</dt><dd id="register-review-account"></dd>
+        <dt>기기 이름</dt><dd id="register-review-label"></dd>
+        <dt>기기 ID</dt><dd id="register-review-id"></dd>
+      </dl>
+      <p id="register-retry-note" class="note" hidden>재시도하면 앞서 보낸 등록 요청을 그대로 다시 보냅니다. 등록 시도를 지우면 이 화면에서 토큰을 복구할 수 없습니다.</p>
+      <div class="actions"><button id="register-confirm" type="button">이 기기 등록</button><button id="register-cancel" type="button">취소</button></div>
+    </div>
+    <div id="register-output" class="review-box" hidden>
+      <h3>발급된 기기 토큰</h3>
+      <p class="note">등록한 기기에서 서버 주소와 계정 ID, 기기 토큰을 입력하세요. 이 화면에서 토큰을 지우거나 연결을 해제하면 다시 볼 수 없습니다.</p>
+      <label id="register-token-field" hidden>기기 토큰<input id="register-token" type="text" readonly autocomplete="off" spellcheck="false"></label>
+      <div class="actions"><button id="register-reveal" type="button">토큰 표시</button><button id="register-copy" type="button">토큰 복사</button><button id="register-clear" type="button">토큰 지우기</button></div>
+    </div>
+    <p id="register-status" role="status"></p>
+    <p id="register-error" role="alert"></p>
+  </section>
+  <section id="devices-section" hidden>
+    <h2>등록된 기기</h2>
+    <fieldset>
+      <legend class="sr-only">폐기할 기기 선택</legend>
+      <ul id="device-list"></ul>
+      <p id="empty" hidden>등록된 기기가 없습니다.</p>
+    </fieldset>
+    <div class="actions"><button id="refresh" type="button">목록 새로 읽기</button><button id="review" type="button">선택한 기기 폐기 확인</button></div>
+    <div id="review-section" class="review-box" hidden>
+      <h3>이 기기를 폐기할까요?</h3>
+      <dl>
+        <dt>서버</dt><dd id="review-server"></dd>
+        <dt>계정</dt><dd id="review-account"></dd>
+        <dt>기기 이름</dt><dd id="review-label"></dd>
+        <dt>기기 ID</dt><dd id="review-id"></dd>
+      </dl>
+      <p class="note">폐기한 기기의 토큰은 즉시 거부되고 아직 끝나지 않은 작업은 취소됩니다. 폐기된 ID는 다시 등록할 수 없습니다.</p>
+      <div class="actions"><button id="confirm" type="button">이 기기 폐기</button><button id="cancel" type="button">취소</button></div>
+    </div>
+  </section>
+  <p id="status" role="status"></p>
+  <p id="error" role="alert"></p>
+</main>
+<script src="naru-api.js"></script>
+<script src="device-management.js"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AI 토큰 사용량 · 나루</title>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="shell-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="cloud-sync.css">
+  <link rel="stylesheet" href="usage-report.css">
+  <script src="appearance.js"></script>
+</head>
+<body>
+  <main class="sync-page usage-page">
+    <header class="sync-header">
+      <a class="sync-back" href="settings.html">설정으로 돌아가기</a>
+      <h1>AI 토큰 사용량</h1>
+      <p>이 프로필에 남아 있는 대화에서 공급자가 보고한 토큰 수를 UTC 날짜별로 집계합니다. 복제된 응답은 한 번만 세며, 사용량을 보내지 않은 응답은 따로 표시합니다.</p>
+    </header>
+    <form class="sync-card" id="usage-form">
+      <div class="sync-fields">
+        <label>시작일 (UTC)<input type="date" id="usage-from" required></label>
+        <label>종료일 (UTC)<input type="date" id="usage-to" required></label>
+      </div>
+      <div class="sync-actions">
+        <button class="sync-button sync-primary" type="submit" id="usage-read">조회</button>
+        <button class="sync-button" type="button" id="usage-month">이번 달 예산 조회</button>
+        <button class="sync-button" type="button" id="usage-save" disabled>CSV 저장</button>
+      </div>
+    </form>
+    <p id="usage-status" class="sync-status" role="status" aria-live="polite"></p>
+    <form class="sync-card" id="usage-budget" hidden>
+      <h2>공급자별 월 토큰 예산</h2>
+      <p>이번 달 1일부터 조회일까지 이 프로필에 기록된 토큰과 비교합니다. 예산에 도달해도 모델 요청은 계속됩니다.</p>
+      <div class="sync-fields">
+        <label>공급자<select id="usage-provider"></select></label>
+        <label>월 예산 (토큰)<input id="usage-limit" type="text" inputmode="numeric" maxlength="16" placeholder="예산 없음"></label>
+      </div>
+      <div class="sync-actions">
+        <button type="submit" class="sync-button">예산 저장</button>
+        <button type="button" class="sync-button" id="usage-remove">예산 해제</button>
+      </div>
+      <p id="usage-balance" role="status"></p>
+      <p id="usage-budget-note" role="status"></p>
+    </form>
+    <section class="sync-card usage-analytics" id="usage-analytics" hidden>
+      <h2>비용·프롬프트 캐시 절감 요약</h2>
+      <div class="usage-kpi-grid">
+        <div class="usage-kpi-card">
+          <span class="usage-kpi-label">총 보고 토큰</span>
+          <strong class="usage-kpi-value" id="usage-kpi-tokens">—</strong>
+        </div>
+        <div class="usage-kpi-card">
+          <span class="usage-kpi-label">캐시 적중률</span>
+          <strong class="usage-kpi-value" id="usage-kpi-cache-rate">—</strong>
+        </div>
+        <div class="usage-kpi-card">
+          <span class="usage-kpi-label">추정 API 비용</span>
+          <strong class="usage-kpi-value" id="usage-kpi-cost">—</strong>
+        </div>
+        <div class="usage-kpi-card">
+          <span class="usage-kpi-label">캐시 절감 추정</span>
+          <strong class="usage-kpi-value" id="usage-kpi-savings">—</strong>
+        </div>
+      </div>
+      <p id="usage-pricing-note" class="sync-muted usage-pricing-note"></p>
+      <div class="usage-model-table-wrap">
+        <table class="usage-model-table">
+          <caption>공급자·모델별 비용 및 캐시 요약</caption>
+          <thead>
+            <tr>
+              <th scope="col">공급자</th>
+              <th scope="col">모델</th>
+              <th scope="col">캐시 적중률</th>
+              <th scope="col">추정 비용</th>
+              <th scope="col">캐시 절감</th>
+              <th scope="col">단가 기준</th>
+            </tr>
+          </thead>
+          <tbody id="usage-model-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <details class="sync-card usage-custom-pricing" id="usage-custom-pricing-box">
+      <summary class="usage-custom-summary">사용자 모델 단가 (BYOK / 1M 토큰당 USD)</summary>
+      <p class="sync-muted usage-pricing-note">공식 정가표에 없는 모델이나 맞춤 단가를 100만(1M) 토큰당 USD로 등록합니다. 등록된 단가는 기본 정가표보다 우선 적용되며 이 프로필에 저장됩니다.</p>
+      <form id="usage-custom-pricing-form" class="usage-custom-form">
+        <div class="sync-fields usage-custom-fields">
+          <label>공급자<input id="usage-custom-provider" type="text" maxlength="64" placeholder="예: openai-api" required></label>
+          <label>모델<input id="usage-custom-model" type="text" maxlength="128" placeholder="예: gpt-4o-custom" required></label>
+          <label>입력 ($/1M)<input id="usage-custom-input" type="text" inputmode="decimal" maxlength="16" placeholder="예: 2.50" required></label>
+          <label>출력 ($/1M)<input id="usage-custom-output" type="text" inputmode="decimal" maxlength="16" placeholder="예: 10.00" required></label>
+          <label>캐시 읽기 ($/1M)<input id="usage-custom-cache-read" type="text" inputmode="decimal" maxlength="16" placeholder="0"></label>
+          <label>캐시 쓰기 ($/1M)<input id="usage-custom-cache-write" type="text" inputmode="decimal" maxlength="16" placeholder="0"></label>
+        </div>
+        <div class="sync-actions">
+          <button type="submit" class="sync-button sync-primary" id="usage-custom-save">단가 저장</button>
+        </div>
+        <p id="usage-custom-status" class="sync-status" role="status" aria-live="polite"></p>
+      </form>
+      <ul id="usage-custom-list" class="usage-custom-list"></ul>
+    </details>
+    <div id="usage-results" class="usage-results" hidden>
+      <table><caption>날짜·공급자·모델별 사용량</caption><thead><tr id="usage-head"></tr></thead><tbody id="usage-rows"></tbody></table>
+      <button type="button" class="sync-button" id="usage-more" hidden>더 보기</button>
+    </div>
+  </main>
+  <script src="naru-api.js"></script>
+  <script src="usage-report.js"></script>
+</body>
+</html>

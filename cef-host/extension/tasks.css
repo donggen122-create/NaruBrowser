@@ -1,0 +1,150 @@
+/* The tasks and routines pages (docs/CEF_UI_OVERHAUL.md 6.7): a header like the title of a settings section, list rows,
+   status badges (the `ui-badge` of ui.css) and the routine form with the fields of the kit. Controls are in
+   page-controls.css. Tokens only (tests/cef-shell/ui-style.test.cjs). */
+
+.page-main { display: flex; flex-direction: column; gap: var(--space-4); width: min(var(--size-body), 100%); margin-inline: auto; padding: var(--space-6) var(--space-5) var(--space-7); }
+.page-head { display: flex; padding: 0 0 var(--space-3); border-bottom: 1px solid var(--line); flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.page-title { margin: 0; font-size: var(--settings-title-size); font-weight: var(--weight-strong); line-height: var(--lh-tight); letter-spacing: var(--track-display); }
+.page-main [hidden] { display: none; }
+.page-note { margin: 0; color: var(--faint); font-size: var(--text-xs); word-break: keep-all; overflow-wrap: break-word; }
+.page-main .empty { margin: var(--space-5) 0; text-align: center; }
+.page-main > .muted[data-role="tasks-empty"] {
+  margin: var(--space-2) 0 0; padding: var(--space-7) var(--space-5); border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg); background: var(--surface-subtle); text-align: center; font-size: var(--text-sm);
+  word-break: keep-all; overflow-wrap: break-word;
+}
+
+/* ---- list rows ----------------------------------------------------------------------------------------------- */
+
+.task-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.task-row {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3);
+  min-width: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+  transition: background var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press);
+}
+.task-row:hover { background: var(--hover); }
+.task-row:active { transform: scale(0.99); }
+.task-open {
+  min-width: 0; padding: 0; overflow: hidden; border: 0; background: transparent; color: var(--ink);
+  font-family: inherit; font-size: var(--text-md); text-align: start; text-overflow: ellipsis; white-space: nowrap;
+}
+/* The whole row opens the conversation: the button stretches over it, the other buttons of the row stay above. */
+.task-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }
+.task-open:focus-visible { outline: none; }
+.task-open:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; }
+.task-open:disabled { cursor: default; }
+.task-row .small-button { position: relative; z-index: 1; }
+.task-meta { display: flex; flex-wrap: wrap; grid-column: 1; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--text-xs); }
+.task-meta .muted { font-size: var(--text-xs); }
+
+/* ---- routines: a card for each, the form above ------------------------------------------------------------------------ */
+
+.page-routines .settings-content-wide {
+  max-width: var(--size-body);
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-5) var(--space-7);
+  gap: var(--space-5);
+}
+.page-routines .page-head { padding: 0 0 var(--space-3); border-bottom: 1px solid var(--line); }
+.page-routines .settings-content-title { margin: 0; font-weight: var(--weight-strong); letter-spacing: var(--track-display); }
+.page-routines .settings-content-section > .ui-button { justify-self: start; }
+.page-routines [data-settings-row="routine-timezone"] {
+  padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--surface); box-shadow: var(--shadow-1);
+}
+.page-routines [data-role="routines-timezone-change"] {
+  border: 1px solid var(--line-strong); background: var(--surface-subtle);
+}
+.page-routines #settings-section-my-routines > p.muted {
+  margin: 0; padding: var(--space-6) var(--space-4); border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg); background: var(--surface-subtle); text-align: center; font-size: var(--text-sm);
+  word-break: keep-all; overflow-wrap: break-word;
+}
+
+.routine-list { gap: var(--space-2); }
+.routine-row {
+  grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1);
+}
+.routine-row:hover { border-color: var(--line-strong); background: var(--surface); box-shadow: var(--shadow-2); }
+.routine-row p { margin: 0; overflow-wrap: anywhere; }
+.routine-row .task-meta { color: var(--ink); font-size: var(--text-md); }
+.routine-row .muted { font-size: var(--text-xs); }
+.routine-row .confirm { background: var(--danger-bg); }
+.routine-list .row-actions { justify-content: flex-start; }
+.routine-history { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.routine-history li { padding-top: var(--space-1); border: 0; }
+
+.routine-form {
+  display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4);
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1);
+}
+.routine-form h2 { margin: 0; color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.routine-field { display: grid; gap: var(--space-1); min-width: 0; }
+.routine-field > .muted { color: var(--ink); font-weight: var(--weight-strong); }
+.routine-field :is(select, input[type="text"], input[type="time"], input[type="number"], input[type="datetime-local"]) { width: 100%; }
+.routine-field textarea { width: 100%; }
+.routine-check { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); }
+.routine-form .row-actions { justify-content: flex-end; }
+
+@media (max-width: 720px) {
+  .page-main, .page-routines .settings-content-wide { padding: var(--space-4) var(--space-3) var(--space-6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-row, .task-filter { transition: none; }
+  .task-row:active, .task-filter:active { transform: none; }
+}
+
+@media (prefers-contrast: more) {
+  .routine-row, .routine-form, .task-list--cards .task-row, .page-main > .muted[data-role="tasks-empty"],
+  .page-routines [data-settings-row="routine-timezone"], .page-routines #settings-section-my-routines > p.muted {
+    border-width: var(--focus-ring-width);
+  }
+}
+
+/* ---- the tools of the list of conversations (docs/CEF_R11_TASKS.md 3) ----------------------------------------- */
+
+.task-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-inline: 0; }
+.task-search { flex: 1 1 220px; min-width: 0; }
+.task-filters { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.task-filter {
+  padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); font-family: inherit; font-size: var(--text-sm); cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-spring), color var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-spring), transform var(--dur-press) var(--ease-press);
+}
+.task-filter:active { transform: scale(0.96); }
+.task-filter[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: var(--shadow-pill); }
+.task-more { align-self: center; }
+.task-list--cards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-3); padding-inline: 0; }
+.task-list--cards .task-row {
+  grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 88px;
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1);
+}
+.task-list--cards .task-row:hover { border-color: var(--line-strong); background: var(--surface); box-shadow: var(--shadow-2); }
+.task-list--cards .task-open { white-space: normal; }
+
+/* The start of the last answer under the title (docs/CEF_R11_TASKS.md 3): one line in the list, two on a card. */
+.task-preview { grid-column: 1; min-width: 0; margin: 0; overflow: hidden; color: var(--muted); font-size: var(--text-sm); text-overflow: ellipsis; white-space: nowrap; }
+.task-list--cards .task-preview { display: -webkit-box; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.task-filter[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: var(--shadow-pill); }
+.task-tools > [data-role="tasks-projects"] { flex-basis: 100%; }
+
+/* The optional search in the text of the conversations (task-transcript-search.js): a quiet panel under the tools. */
+.task-transcript { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--sunken); }
+.task-transcript p { margin: 0; overflow-wrap: anywhere; }
+.task-transcript-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.task-transcript-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.task-transcript-results .task-row { background: var(--surface); }
+.task-transcript-excerpt { white-space: normal; overflow-wrap: anywhere; }
+.task-transcript-excerpt mark { background: none; color: inherit; font-weight: var(--weight-strong); text-decoration: underline; }
+
+/* A hint under a field of the routine form: quiet, unlike the name of the field. */
+.routine-field > .muted.routine-hint { margin: 0; color: var(--muted); font-size: var(--text-xs); font-weight: inherit; }
+
+/* A conversation with something the user has not looked at: a dot before its title. */
+.task-unread { display: inline-block; width: var(--space-2); height: var(--space-2); margin-inline-end: var(--space-2); border-radius: var(--radius-full); background: var(--accent); vertical-align: middle; }
+
+/* The time zone of the routines with the way to change it, on one line. */
+.routine-zone { align-items: center; padding-inline: 0; }
+.routine-zone > .muted { margin: 0; }
+.routine-zone select { max-width: min(100%, 28rem); }

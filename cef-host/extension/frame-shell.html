@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://naru-api.localhost; form-action 'none'; base-uri 'none'">
+  <title>나루 프레임</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="ui-dark.css" media="(prefers-color-scheme: dark)" data-dark-palette>
+  <link rel="stylesheet" href="frame-shell.css">
+  <script src="appearance.js"></script>
+</head>
+<body class="frame-body ui-scope">
+  <div id="frame-root" class="frame-root"></div>
+  <script src="naru-api.js"></script>
+  <script src="ui-icons.js"></script>
+  <script src="frame-shell-helpers.js" defer></script>
+  <script src="frame-shell-overlays.js" defer></script>
+  <script src="frame-shell.js" defer></script>
+</body>
+</html>
